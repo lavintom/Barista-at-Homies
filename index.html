@@ -2119,14 +2119,19 @@ Return ONLY valid JSON:
     // =========================================================================
     function renderPresets() {
       const container = document.getElementById('preset-buttons');
+      const customIds = new Set(state.customPresets.map(c => c.id));
       const all = getAllPresets();
       container.innerHTML = all.map(p => {
         const active = state.bean.presetId === p.id;
-        return `<button type="button" data-preset="${escapeHtml(p.id)}" class="px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+        const isCustom = customIds.has(p.id);
+        return `<div class="inline-flex items-center rounded-full border transition ${
           active
             ? 'bg-[#141414] text-white border-[#141414]'
             : 'bg-[#f7f6f3] text-[#141414] border-[#e6e4de] hover:border-[#141414]'
-        }">${escapeHtml(p.name.split(' (')[0])}</button>`;
+        }">
+          <button type="button" data-preset="${escapeHtml(p.id)}" class="px-3 py-1.5 text-xs font-medium rounded-full transition ${isCustom ? 'pr-1.5' : ''}">${escapeHtml(p.name.split(' (')[0])}</button>
+          ${isCustom ? `<button type="button" data-del-preset="${escapeHtml(p.id)}" title="Delete custom bean" class="mr-1.5 w-4 h-4 rounded-full flex items-center justify-center text-[11px] font-bold transition ${active ? 'text-stone-300 hover:text-white hover:bg-white/20' : 'text-[#8a8780] hover:text-red-600 hover:bg-red-50'}">×</button>` : ''}
+        </div>`;
       }).join('');
 
       container.querySelectorAll('button[data-preset]').forEach(btn => {
@@ -2139,6 +2144,18 @@ Return ONLY valid JSON:
           syncBeanInputs();
           renderAll();
           showToast(`Loaded ${p.name}`);
+        });
+      });
+
+      container.querySelectorAll('button[data-del-preset]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const delId = btn.dataset.delPreset;
+          state.customPresets = state.customPresets.filter(x => x.id !== delId);
+          if (state.bean.presetId === delId) state.bean.presetId = null;
+          persistCustomPresets();
+          renderPresets();
+          showToast('Pantry bean removed');
         });
       });
     }
