@@ -610,6 +610,57 @@
       { id: "ms5", title: "600 mL Titanium Pitcher Vortex", desc: "Keep wand tip just off-center for a silent whirlpool; stop at target steam temp." }
     ];
 
+    const LATTE_ART_PATTERNS = {
+      monks: {
+        name: "Monk's Head",
+        level: "Easiest · Start Here",
+        foam: "Thin glossy microfoam (~5–8 mm)",
+        svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#8b5a2b" stroke="#141414" stroke-width="2"/><circle cx="32" cy="32" r="15" fill="#faf7f2"/></svg>`,
+        steps: [
+          "Tilt cup 45° and pour a thin stream from 2 inches up until cup is ~50% full to build a clean brown crema canvas.",
+          "Bring your 600 mL titanium pitcher spout right onto the cup rim, nearly touching the crema at dead center.",
+          "Increase flow smoothly to push a bright white circle outward as you slowly level the cup.",
+          "Stop pouring cleanly right before the rim—no pull-through needed."
+        ]
+      },
+      heart: {
+        name: "Heart",
+        level: "Easy · Classic",
+        foam: "Silky wet-paint microfoam (~6–8 mm)",
+        svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#8b5a2b" stroke="#141414" stroke-width="2"/><path d="M32 47 C22 39 17 33 17 26 C17 21 21 18 25.5 18 C28.5 18 30.8 19.6 32 22 C33.2 19.6 35.5 18 38.5 18 C43 18 47 21 47 26 C47 33 42 39 32 47 Z" fill="#faf7f2"/></svg>`,
+        steps: [
+          "Set your crema canvas by pouring high and thin until the cup is halfway full.",
+          "Drop the spout to the surface at dead center and pour steadily to form a round Monk's Head (about 80% full).",
+          "Once the white orb fills the center, lift the pitcher 1.5 inches to narrow the stream.",
+          "Pull straight forward through the center of the orb to tuck the bottom into a crisp heart tip."
+        ]
+      },
+      tulip: {
+        name: "3-Stack Tulip",
+        level: "Easy–Med · Crowd Favorite",
+        foam: "Tight microfoam (~5–7 mm, swirl well)",
+        svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#8b5a2b" stroke="#141414" stroke-width="2"/><path d="M18 36 C24 44 40 44 46 36 C40 39 24 39 18 36 Z" fill="#faf7f2"/><path d="M21 29 C26 36 38 36 43 29 C38 32 26 32 21 29 Z" fill="#faf7f2"/><circle cx="32" cy="23" r="6" fill="#faf7f2"/></svg>`,
+        steps: [
+          "Fill cup 50% from high up to set a dark, even canvas.",
+          "Drop spout close at center, pour a small white dot, then pause 0.5 s (Stack 1).",
+          "Pour a second dot right in front of the first, pushing gently forward to wrap Stack 1 into a crescent (Stack 2).",
+          "Pour a small third dot on top, then lift 1.5 inches and draw a thin stream cleanly through all three layers."
+        ]
+      },
+      rosetta: {
+        name: "Rosetta",
+        level: "Intermediate · Signature",
+        foam: "Very thin, fluid microfoam (~4–6 mm)",
+        svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#8b5a2b" stroke="#141414" stroke-width="2"/><path d="M32 48 L32 20 M32 42 C24 40 20 36 18 33 M32 42 C40 40 44 36 46 33 M32 34 C25 32 22 29 20 26 M32 34 C39 32 42 29 44 26 M32 26 C27 24 25 22 24 20 M32 26 C37 24 39 22 40 20" stroke="#faf7f2" stroke-width="3.2" stroke-linecap="round"/></svg>`,
+        steps: [
+          "Pour high to 50% full, then drop spout close to the far side of center.",
+          "Start a gentle wrist wiggle side-to-side as white foam blooms; hold 1 second to anchor the base.",
+          "Keep wiggling smoothly while drifting backward toward the near rim to unfurl the leaves.",
+          "Pause briefly at the top to form a tiny heart, then lift 1.5 inches and cut straight back through the stem."
+        ]
+      }
+    };
+
     function loadJSON(key, fallback) {
       try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
       catch { return fallback; }
@@ -630,12 +681,20 @@
       beanEditOpen: false,
       aiden: {
         style: "hot", // hot | flash | cold
+        basketMode: "single", // single | batch
         volumeMl: 300,
         odeIdxOffset: 0,
         coldSteepHrs: null,
+        brewTempFOverride: null,
+        bloomTempFOverride: null,
+        bloomSecOverride: null,
+        bloomRatioOverride: null,
+        pulsesOverride: null,
+        pulseSecOverride: null,
         aiOverride: null,
         tasteChip: "",
-        coachReply: ""
+        coachReply: "",
+        pendingAdjustment: null
       },
       meraki: {
         drinkId: "double-espresso",
@@ -654,7 +713,9 @@
         aiOverride: null,
         tasteChip: "",
         coachReply: "",
+        pendingAdjustment: null,
         masteryOpen: false,
+        latteArtPattern: "heart",
         masteryTip: ""
       },
       careMachine: "meraki",
@@ -696,9 +757,18 @@
       state.aiden.aiOverride = null;
       state.aiden.odeIdxOffset = 0;
       state.aiden.coldSteepHrs = null;
+      state.aiden.brewTempFOverride = null;
+      state.aiden.bloomTempFOverride = null;
+      state.aiden.bloomSecOverride = null;
+      state.aiden.bloomRatioOverride = null;
+      state.aiden.pulsesOverride = null;
+      state.aiden.pulseSecOverride = null;
       state.meraki.aiOverride = null;
       state.meraki.grindOffset = 0;
       state.meraki.brewWeightOverride = null;
+      state.aiden.pendingAdjustment = null;
+      state.meraki.pendingAdjustment = null;
+      applyBaristaMerakiPrefill(bean);
       if (bean.aidenOverride && state.aiden.style === "hot" && bean.aidenOverride.recVol) {
         state.aiden.volumeMl = bean.aidenOverride.recVol;
       }
@@ -764,7 +834,40 @@
       state.beanDraft[field] = val;
       state.aiden.aiOverride = null;
       state.meraki.aiOverride = null;
+      applyBaristaMerakiPrefill(state.beanDraft);
       renderAll();
+    }
+
+    function applyBaristaMerakiPrefill(bean) {
+      const b = bean || state.beanDraft;
+      const roast = b.roast || "Medium";
+      const proc = b.process || "Washed";
+      const isNatural = proc.includes("Natural") || proc.includes("Anaerobic");
+      if (roast === "Light" || roast === "Light-Med") {
+        state.meraki.brewTempF = isNatural ? 202 : 204;
+        state.meraki.groupTempF = 158;
+        state.meraki.preInfusionOn = true;
+        state.meraki.preInfusionBar = 3;
+        state.meraki.preInfusionSec = 10;
+      } else if (roast === "Dark") {
+        state.meraki.brewTempF = 192;
+        state.meraki.groupTempF = 122;
+        state.meraki.preInfusionOn = true;
+        state.meraki.preInfusionBar = 3;
+        state.meraki.preInfusionSec = 5;
+      } else if (roast === "Med-Dark") {
+        state.meraki.brewTempF = 196;
+        state.meraki.groupTempF = 122;
+        state.meraki.preInfusionOn = true;
+        state.meraki.preInfusionBar = 3;
+        state.meraki.preInfusionSec = 6;
+      } else {
+        state.meraki.brewTempF = isNatural ? 199 : 200;
+        state.meraki.groupTempF = 140;
+        state.meraki.preInfusionOn = true;
+        state.meraki.preInfusionBar = 3;
+        state.meraki.preInfusionSec = 8;
+      }
     }
 
     // --- FELLOW AIDEN + ODE GEN 2 CALCULATION ENGINE ---
@@ -776,9 +879,15 @@
       const isDark = roast === "Med-Dark" || roast === "Dark";
       const isNatural = (b.process || "").includes("Natural") || (b.process || "").includes("Honey");
 
+      const isBatch = style === "cold" || state.aiden.basketMode === "batch";
       let vol = state.aiden.volumeMl;
-      if (style === "cold" && vol < 1000) vol = 1000;
-      const isBatch = style === "cold" || vol > 450;
+      if (style === "cold") {
+        vol = clamp(vol, 1000, 1500);
+      } else if (isBatch) {
+        vol = clamp(vol, 450, 1500);
+      } else {
+        vol = clamp(vol, 150, 450);
+      }
       const basket = isBatch ? "Blue Batch (Flat-Bottom · 3-Dot)" : "Green Single-Serve (#2 Cone · 1-Dot)";
 
       // Base Ode Gen 2 index (0..30)
@@ -789,9 +898,16 @@
       if (style === "cold") baseOdeIdx = isDark ? 25 : 23; // ~9+1 to 8+2
 
       let ratio = style === "flash" ? 11 : (style === "cold" ? 10 : (isLight ? 16 : (isDark ? 16.5 : 16)));
-      let tempC = isLight ? 96 : (isDark ? 91 : 94);
-      if (isNatural && tempC > 92) tempC -= 1;
-      let bloomRatio = 2, bloomSec = isLight ? 40 : 30, pulses = isBatch ? 3 : 3, pulseSec = 23;
+      let tempC = roast === "Light" ? 97 : (roast === "Light-Med" ? 96 : (roast === "Dark" ? 89 : (roast === "Med-Dark" ? 91 : 94)));
+      if (isNatural && tempC > 90) tempC -= 1;
+      let bloomTempCAuto = isDark ? Math.max(88, tempC - 1) : tempC;
+      let bloomRatio = (b.freshness === "Peak" && isLight) ? 3 : 2;
+      let bloomSec = isLight ? 40 : (isDark ? 30 : 35);
+      if (b.freshness === "Peak") bloomSec = Math.min(50, bloomSec + 5);
+      if (b.freshness === "Bulk" || b.freshness === "Aged") bloomSec = Math.max(25, bloomSec - 5);
+      let pulses = isDark ? 2 : (isBatch ? 4 : 3);
+      let pulseSec = isDark ? 20 : 23;
+      if (isNatural && style !== "cold") baseOdeIdx += 1;
       let steepHrs = isLight ? 14 : (isDark ? 8 : 11);
       if (b.origin === "Africa") steepHrs = Math.min(18, steepHrs + 2);
       if (state.aiden.coldSteepHrs !== null) steepHrs = state.aiden.coldSteepHrs;
@@ -840,11 +956,28 @@
         }
       }
 
+      let tempF = state.aiden.brewTempFOverride !== null ? state.aiden.brewTempFOverride : cToF(tempC);
+      tempC = Number(fToC(tempF));
+      let bloomTempF = state.aiden.bloomTempFOverride !== null ? state.aiden.bloomTempFOverride : (state.aiden.brewTempFOverride !== null ? tempF : cToF(bloomTempCAuto));
+      let bloomTempC = Number(fToC(bloomTempF));
+      if (state.aiden.bloomSecOverride !== null) bloomSec = state.aiden.bloomSecOverride;
+      if (state.aiden.bloomRatioOverride !== null) bloomRatio = state.aiden.bloomRatioOverride;
+      if (state.aiden.pulsesOverride !== null) pulses = state.aiden.pulsesOverride;
+      if (state.aiden.pulseSecOverride !== null) pulseSec = state.aiden.pulseSecOverride;
+      const hasCustomPresets = [
+        state.aiden.brewTempFOverride,
+        state.aiden.bloomTempFOverride,
+        state.aiden.bloomSecOverride,
+        state.aiden.bloomRatioOverride,
+        state.aiden.pulsesOverride,
+        state.aiden.pulseSecOverride
+      ].some(v => v !== null);
+
       return {
-        style, vol, hotWaterMl, iceG, doseG, ratio, tempC, tempF: cToF(tempC),
-        bloomRatio, bloomSec, pulses, pulseSec, steepHrs,
+        style, vol, hotWaterMl, iceG, doseG, ratio, tempC, tempF,
+        bloomTempF, bloomTempC, bloomRatio, bloomSec, pulses, pulseSec, steepHrs,
         isBatch, basket, odeIdx, odePos, roasterOverride, maxDoseWarning,
-        isAI: !!state.aiden.aiOverride
+        hasCustomPresets, isAI: !!state.aiden.aiOverride
       };
     }
 
@@ -987,7 +1120,8 @@
     function renderAiden() {
       renderBeanCard("aiden-bean-slot");
       const r = computeAidenRecipe();
-      const minVol = r.style === "cold" ? 1000 : 150;
+      const minVol = r.style === "cold" ? 1000 : (r.isBatch ? 450 : 150);
+      const maxVol = r.isBatch ? 1500 : 450;
       const basketBadge = r.isBatch
         ? `<span class="badge badge-blue">Blue Batch · 3-Dot</span>`
         : `<span class="badge badge-green">Green Single-Serve · 1-Dot</span>`;
@@ -1015,8 +1149,56 @@
           <div class="metrics">
             <div class="metric"><span class="k">Coffee Dose</span><span class="v mono">${r.doseG} g</span><span class="s">${r.style === "flash" ? "1:11 hot → ~1:16 iced" : "Ratio 1:" + r.ratio}${r.maxDoseWarning ? " (82.5 g max)" : ""}</span></div>
             <div class="metric"><span class="k">${r.style === "flash" ? "Hot Water (68%)" : "Brew Water"}</span><span class="v mono">${r.hotWaterMl} mL</span><span class="s">${r.style === "flash" ? "+ " + r.iceG + " g ice in carafe" : (r.isBatch ? "Blue Batch" : "Green Single-Serve")}</span></div>
-            <div class="metric"><span class="k">Brew Temp</span><span class="v mono">${r.tempF}°F · ${r.tempC}°C</span><span class="s">Bloom 1:${r.bloomRatio} · ${r.bloomSec} s</span></div>
+            <div class="metric"><span class="k">Brew Temp</span><span class="v mono">${r.tempF}°F · ${r.tempC}°C</span><span class="s">Bloom ${r.bloomTempF}°F · 1:${r.bloomRatio} · ${r.bloomSec} s</span></div>
             <div class="metric"><span class="k">Pulses</span><span class="v mono">${r.pulses} × ${r.pulseSec} s</span><span class="s">${r.basket.split(" ")[0]} Basket</span></div>
+          </div>
+          <div style="padding-top:10px;border-top:1px solid var(--border);" class="stack">
+            <div class="row-between">
+              <span class="step-label">Bloom & Temp Presets</span>
+              ${r.hasCustomPresets ? `<button class="btn btn-soft btn-sm" onclick="resetAidenPresets()">Reset Auto</button>` : `<span style="font-size:12px;color:var(--muted);">Auto-tuned</span>`}
+            </div>
+            <div class="field-grid">
+              <div>
+                <div class="row-between" style="font-size:12px;color:var(--muted);">
+                  <span>Brew Temp</span><strong class="mono" style="color:var(--ink);">${r.tempF}°F (${r.tempC}°C)</strong>
+                </div>
+                <input type="range" min="185" max="212" step="1" value="${r.tempF}" oninput="state.aiden.brewTempFOverride=Number(this.value); renderAiden();" />
+              </div>
+              <div>
+                <div class="row-between" style="font-size:12px;color:var(--muted);">
+                  <span>Bloom Temp</span><strong class="mono" style="color:var(--ink);">${r.bloomTempF}°F (${r.bloomTempC}°C)</strong>
+                </div>
+                <input type="range" min="185" max="212" step="1" value="${r.bloomTempF}" oninput="state.aiden.bloomTempFOverride=Number(this.value); renderAiden();" />
+              </div>
+            </div>
+            <div class="field-grid">
+              <div>
+                <div class="row-between" style="font-size:12px;color:var(--muted);">
+                  <span>Bloom Time</span><strong class="mono" style="color:var(--ink);">${r.bloomSec} s</strong>
+                </div>
+                <input type="range" min="15" max="60" step="1" value="${r.bloomSec}" oninput="state.aiden.bloomSecOverride=Number(this.value); renderAiden();" />
+              </div>
+              <div>
+                <div class="row-between" style="font-size:12px;color:var(--muted);">
+                  <span>Between Pulses</span><strong class="mono" style="color:var(--ink);">${r.pulseSec} s</strong>
+                </div>
+                <input type="range" min="15" max="45" step="1" value="${r.pulseSec}" oninput="state.aiden.pulseSecOverride=Number(this.value); renderAiden();" />
+              </div>
+            </div>
+            <div class="field-grid">
+              <div>
+                <div class="step-label" style="margin-bottom:5px;">Bloom Ratio</div>
+                <div class="seg">
+                  ${[1, 2, 3].map(br => `<button class="${r.bloomRatio===br?"active":""}" onclick="state.aiden.bloomRatioOverride=${br}; renderAiden();">1:${br}</button>`).join("")}
+                </div>
+              </div>
+              <div>
+                <div class="step-label" style="margin-bottom:5px;">Pulses</div>
+                <div class="seg" style="grid-template-columns:repeat(4,1fr);">
+                  ${[1, 2, 3, 4].map(pc => `<button class="${r.pulses===pc?"active":""}" onclick="state.aiden.pulsesOverride=${pc}; renderAiden();">${pc}</button>`).join("")}
+                </div>
+              </div>
+            </div>
           </div>`;
 
       document.getElementById("aiden-brew-slot").innerHTML = `
@@ -1030,12 +1212,16 @@
             <button class="${r.style==="flash"?"active":""}" onclick="setAidenStyle('flash')">Flash Cold</button>
             <button class="${r.style==="cold"?"active":""}" onclick="setAidenStyle('cold')">Trad. Cold</button>
           </div>
+          <div class="seg seg-2">
+            <button class="${!r.isBatch?"active":""}" onclick="setAidenBasket('single')">Single-Serve (150–450 mL)</button>
+            <button class="${r.isBatch?"active":""}" onclick="setAidenBasket('batch')">Batch (450–1,500 mL)</button>
+          </div>
           <div>
             <div class="row-between" style="margin-bottom:4px;">
               <span style="font-size:13px;font-weight:600;">Total Volume</span>
               <span class="mono" style="font-size:15px;font-weight:700;">${r.vol} mL</span>
             </div>
-            <input type="range" min="${minVol}" max="1500" step="25" value="${r.vol}" oninput="state.aiden.volumeMl=Number(this.value); renderAiden();" />
+            <input type="range" min="${minVol}" max="${maxVol}" step="25" value="${r.vol}" oninput="state.aiden.volumeMl=Number(this.value); renderAiden();" />
             <div class="row-between" style="margin-top:4px;">
               <div>${basketBadge} ${extraBadges}</div>
               <span style="font-size:12px;color:var(--muted);">25 mL steps</span>
@@ -1068,7 +1254,15 @@
             <input id="aidenAskInput" type="text" placeholder="Ask about flavor, drawdown, or ratio..." style="flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--border);" />
             <button class="btn btn-dark" onclick="askTasteCoach('aiden')">Ask</button>
           </div>
-          ${state.aiden.coachReply ? `<div class="coach-box">${esc(state.aiden.coachReply)}</div>` : ""}
+          ${state.aiden.coachReply ? `
+            <div class="coach-box stack" style="gap:8px;">
+              <div>${esc(state.aiden.coachReply)}</div>
+              ${state.aiden.pendingAdjustment ? `
+                <div class="row-between wrap" style="padding-top:8px;border-top:1px solid var(--border);gap:8px;">
+                  <span style="font-size:12px;color:var(--muted);">${esc(formatAdjustmentSummary("aiden", state.aiden.pendingAdjustment))}</span>
+                  <button class="btn btn-dark btn-sm" onclick="applyPendingAdjustment('aiden')">✓ Apply Adjustment</button>
+                </div>` : ""}
+            </div>` : ""}
         </div>`;
     }
 
@@ -1211,15 +1405,43 @@
 
       // Alpha Mastery & Latte Art Card
       const doneCount = MASTERY_STEPS.filter(s => state.masteryChecked[s.id]).length;
+      const showLatteArt = r.drink.milk && !r.drink.iced;
+      const patKey = state.meraki.latteArtPattern || "heart";
+      const pat = LATTE_ART_PATTERNS[patKey] || LATTE_ART_PATTERNS.heart;
+      const latteArtHtml = showLatteArt ? `
+        <div style="padding-top:10px;border-top:1px solid var(--border);" class="stack">
+          <div class="row-between">
+            <span class="step-label">Latte Art Guide (${esc(r.drink.name)})</span>
+            <span class="badge badge-amber">${esc(pat.level)}</span>
+          </div>
+          <div class="chip-row">
+            ${Object.entries(LATTE_ART_PATTERNS).map(([k, p]) => `
+              <button class="chip ${patKey===k?"active":""}" onclick="state.meraki.latteArtPattern='${k}'; renderMeraki();">${esc(p.name)}</button>
+            `).join("")}
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:10px 12px;">
+            <div style="flex-shrink:0;">${pat.svg}</div>
+            <div style="font-size:13px;line-height:1.45;">
+              <strong style="font-size:14px;">${esc(pat.name)}</strong><br/>
+              <span style="color:var(--muted);">Texture: ${esc(pat.foam)}</span><br/>
+              <span style="color:var(--muted);">Milk: ${esc(r.milkProfile.name)} (${r.steamTempF}°F · ${r.steamLevel})</span>
+            </div>
+          </div>
+          <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.45;color:var(--ink);">
+            ${pat.steps.map(s => `<li>${esc(s)}</li>`).join("")}
+          </ol>
+        </div>` : "";
+
       document.getElementById("meraki-mastery-slot").innerHTML = `
         <div class="card stack">
           <div class="row-between">
             <div>
               <div class="step-label">Alpha Mastery & Latte Art</div>
-              <div style="font-size:13px;color:var(--muted);margin-top:2px;">Ultimate Barista Kit · ${doneCount}/${MASTERY_STEPS.length} Mastery Checks</div>
+              <div style="font-size:13px;color:var(--muted);margin-top:2px;">Ultimate Barista Kit · ${doneCount}/${MASTERY_STEPS.length} Checks${showLatteArt ? " · 4 Pour Patterns" : ""}</div>
             </div>
             <button class="btn btn-soft btn-sm" onclick="state.meraki.masteryOpen=!state.meraki.masteryOpen; renderMeraki();">${state.meraki.masteryOpen ? "Hide" : "Open"}</button>
           </div>
+          ${showLatteArt && !state.meraki.masteryOpen ? latteArtHtml : ""}
           ${state.meraki.masteryOpen ? `
             <div class="stack">
               ${MASTERY_STEPS.map(st => {
@@ -1233,7 +1455,8 @@
                     </div>
                   </button>`;
               }).join("")}
-              <button class="btn btn-light btn-sm" onclick="getMasteryCoachTip()">✨ Get Latte Art / Puck Tip</button>
+              ${latteArtHtml}
+              <button class="btn btn-light btn-sm" onclick="getMasteryCoachTip()">✨ Get Latte Art / Puck Tip (Gemini)</button>
               ${state.meraki.masteryTip ? `<div class="coach-box">${esc(state.meraki.masteryTip)}</div>` : ""}
             </div>` : ""}
         </div>`;
@@ -1256,7 +1479,15 @@
             <input id="merakiAskInput" type="text" placeholder="Ask about shot time, channeling, or milk..." style="flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--border);" />
             <button class="btn btn-dark" onclick="askTasteCoach('meraki')">Ask</button>
           </div>
-          ${state.meraki.coachReply ? `<div class="coach-box">${esc(state.meraki.coachReply)}</div>` : ""}
+          ${state.meraki.coachReply ? `
+            <div class="coach-box stack" style="gap:8px;">
+              <div>${esc(state.meraki.coachReply)}</div>
+              ${state.meraki.pendingAdjustment ? `
+                <div class="row-between wrap" style="padding-top:8px;border-top:1px solid var(--border);gap:8px;">
+                  <span style="font-size:12px;color:var(--muted);">${esc(formatAdjustmentSummary("meraki", state.meraki.pendingAdjustment))}</span>
+                  <button class="btn btn-dark btn-sm" onclick="applyPendingAdjustment('meraki')">✓ Apply Adjustment</button>
+                </div>` : ""}
+            </div>` : ""}
         </div>`;
     }
 
@@ -1353,7 +1584,36 @@
       state.aiden.style = style;
       state.aiden.aiOverride = null;
       state.aiden.odeIdxOffset = 0;
-      if (style === "cold" && state.aiden.volumeMl < 1000) state.aiden.volumeMl = 1000;
+      if (style === "cold") {
+        state.aiden.basketMode = "batch";
+        if (state.aiden.volumeMl < 1000) state.aiden.volumeMl = 1000;
+      }
+      renderAiden();
+    }
+
+    function setAidenBasket(mode) {
+      if (mode === "single" && state.aiden.style === "cold") {
+        state.aiden.style = "hot";
+        showToast("Switched to Hot Drip for Single-Serve basket");
+      }
+      state.aiden.basketMode = mode;
+      state.aiden.odeIdxOffset = 0;
+      if (mode === "single") {
+        if (state.aiden.volumeMl > 450) state.aiden.volumeMl = 300;
+      } else {
+        if (state.aiden.volumeMl < 450) state.aiden.volumeMl = 750;
+      }
+      renderAiden();
+    }
+
+    function resetAidenPresets() {
+      state.aiden.brewTempFOverride = null;
+      state.aiden.bloomTempFOverride = null;
+      state.aiden.bloomSecOverride = null;
+      state.aiden.bloomRatioOverride = null;
+      state.aiden.pulsesOverride = null;
+      state.aiden.pulseSecOverride = null;
+      showToast("Reset Bloom & Temp presets to auto");
       renderAiden();
     }
 
@@ -1483,7 +1743,7 @@
 Ode Gen 2: ${r.odePos.label} (${r.odePos.detail})
 Dose: ${r.doseG} g | Water: ${r.hotWaterMl} mL${r.iceG ? " + " + r.iceG + " g ice" : ""}
 Basket: ${r.basket}
-${r.style === "cold" ? "Steep: " + r.steepHrs + " hrs" : `Temp: ${r.tempF}°F (${r.tempC}°C) | Bloom 1:${r.bloomRatio} ${r.bloomSec} s | ${r.pulses} pulses @ ${r.pulseSec} s`}`;
+${r.style === "cold" ? "Steep: " + r.steepHrs + " hrs" : `Temp: ${r.tempF}°F (${r.tempC}°C) | Bloom ${r.bloomTempF}°F · 1:${r.bloomRatio} · ${r.bloomSec} s | ${r.pulses} pulses @ ${r.pulseSec} s`}`;
       } else {
         const r = computeMerakiRecipe();
         text = `Meraki Gen 2 (${r.drink.name}) — ${b.name}
@@ -1712,21 +1972,82 @@ Milk: ${r.drink.milkMl} mL ${r.milkProfile.name} (${r.drink.iced ? "Cold" : r.st
       } catch { showToast("Gemini Auto-Fill failed"); }
     }
 
+    function formatAdjustmentSummary(machine, ch) {
+      if (!ch) return "";
+      const parts = [];
+      if (machine === "aiden") {
+        if (ch.odeDelta) parts.push(`Ode 2 ${ch.odeDelta > 0 ? "+" : ""}${ch.odeDelta} click${Math.abs(ch.odeDelta)===1?"":"s"}`);
+        if (ch.brewTempF) parts.push(`Brew ${ch.brewTempF}°F`);
+        if (ch.bloomTempF) parts.push(`Bloom ${ch.bloomTempF}°F`);
+        if (ch.bloomSec) parts.push(`Bloom ${ch.bloomSec} s`);
+        if (ch.bloomRatio) parts.push(`Bloom 1:${ch.bloomRatio}`);
+        if (ch.pulses) parts.push(`${ch.pulses} pulses`);
+        if (ch.pulseSec) parts.push(`${ch.pulseSec} s spacing`);
+      } else {
+        if (ch.grindDelta) parts.push(`Grind ${ch.grindDelta > 0 ? "+" : ""}${ch.grindDelta}`);
+        if (ch.brewWeight) parts.push(`Brew Wt ${ch.brewWeight} g`);
+        if (ch.brewTempF) parts.push(`PID ${ch.brewTempF}°F`);
+        if (ch.groupTempF) parts.push(`Group ${ch.groupTempF}°F`);
+        if (ch.preSec) parts.push(`Pre-Inf ${ch.preSec} s`);
+      }
+      return parts.join(" · ");
+    }
+
+    function applyPendingAdjustment(machine) {
+      const ch = state[machine].pendingAdjustment;
+      if (!ch) return;
+      if (machine === "aiden") {
+        if (typeof ch.odeDelta === "number") state.aiden.odeIdxOffset += Math.round(ch.odeDelta);
+        if (typeof ch.brewTempF === "number") state.aiden.brewTempFOverride = clamp(Math.round(ch.brewTempF), 185, 212);
+        if (typeof ch.bloomTempF === "number") state.aiden.bloomTempFOverride = clamp(Math.round(ch.bloomTempF), 185, 212);
+        if (typeof ch.bloomSec === "number") state.aiden.bloomSecOverride = clamp(Math.round(ch.bloomSec), 15, 60);
+        if ([1, 2, 3].includes(Number(ch.bloomRatio))) state.aiden.bloomRatioOverride = Number(ch.bloomRatio);
+        if ([1, 2, 3, 4].includes(Number(ch.pulses))) state.aiden.pulsesOverride = Number(ch.pulses);
+        if (typeof ch.pulseSec === "number") state.aiden.pulseSecOverride = clamp(Math.round(ch.pulseSec), 15, 45);
+        state.aiden.pendingAdjustment = null;
+        showToast("Applied Aiden adjustments");
+        renderAiden();
+      } else {
+        if (typeof ch.grindDelta === "number") state.meraki.grindOffset += Math.round(ch.grindDelta);
+        if (typeof ch.brewWeight === "number") state.meraki.brewWeightOverride = clamp(Math.round(ch.brewWeight), 10, 99);
+        if (typeof ch.brewTempF === "number") state.meraki.brewTempF = clamp(Math.round(ch.brewTempF), 185, 208);
+        if (GROUP_TEMPS_F.includes(Number(ch.groupTempF))) state.meraki.groupTempF = Number(ch.groupTempF);
+        if (typeof ch.preSec === "number") { state.meraki.preInfusionOn = true; state.meraki.preInfusionSec = clamp(Math.round(ch.preSec), 5, 15); }
+        state.meraki.pendingAdjustment = null;
+        showToast("Applied Meraki adjustments");
+        renderMeraki();
+      }
+    }
+
     function selectTaste(machine, chip) {
       state[machine].tasteChip = chip;
-      const localAdvice = {
-        "Sour / Under": "Grind 1–2 clicks finer on Ode Gen 2 (or +2°F brew temp) to boost extraction and sweetness.",
-        "Balanced": "Locked in! Tap Save to Journal below to keep this exact profile.",
-        "Bitter / Over": "Grind 1–2 clicks coarser on Ode Gen 2 (or drop brew temp 2–3°F) to clean up the finish.",
-        "Watery / Weak": "Tighten ratio (e.g., 1:15) or grind 1 click finer for fuller body.",
-        "Muddy / Heavy": "Grind 2 clicks coarser on Ode Gen 2 to speed up drawdown and improve clarity.",
-        "Sour / Fast": "Grind 1–2 steps finer on Meraki (lower number) or extend Brew Weight by +3–4 g (within 10–99 g).",
-        "Bitter / Slow": "Grind 1–2 steps coarser on Meraki (higher number) or trim Brew Weight by −3 g.",
-        "Channeled / Spritz": "Do 4 full turns with your rotary WDT, level with the gravity distributor, and verify puck screen sits flat.",
-        "Thin Crema": "Grind 1 step finer or try fresher peak-window beans; keep Pre-Infusion at 3 bar for 6–8 s."
-      };
-      state[machine].coachReply = localAdvice[chip] || "";
-      if (machine === "aiden") renderAiden(); else renderMeraki();
+      if (machine === "aiden") {
+        const r = computeAidenRecipe();
+        const presets = {
+          "Sour / Under": { advice: "Under-extracted cup: grind 1 click finer on Ode Gen 2, raise Brew Temp +2°F, and extend Bloom by +5 s to boost sweetness.", changes: { odeDelta: -1, brewTempF: clamp(r.tempF + 2, 185, 212), bloomSec: clamp(r.bloomSec + 5, 15, 60) } },
+          "Balanced": { advice: "Locked in! Tap Save to Journal below to keep this exact profile.", changes: null },
+          "Bitter / Over": { advice: "Over-extracted finish: grind 2 clicks coarser on Ode Gen 2 and drop Brew & Bloom Temp by 3°F to clean up bitterness.", changes: { odeDelta: 2, brewTempF: clamp(r.tempF - 3, 185, 212), bloomTempF: clamp(r.bloomTempF - 3, 185, 212) } },
+          "Watery / Weak": { advice: "Thin body: grind 1 click finer and add 1 extra pulse to increase contact time and strength.", changes: { odeDelta: -1, pulses: clamp(r.pulses + 1, 1, 4) } },
+          "Muddy / Heavy": { advice: "Over-agitated or too fine: grind 2 clicks coarser on Ode Gen 2 and trim pulses to open up clarity.", changes: { odeDelta: 2, pulses: clamp(r.pulses - 1, 1, 4) } }
+        };
+        const hit = presets[chip];
+        state.aiden.coachReply = hit ? hit.advice : "";
+        state.aiden.pendingAdjustment = hit ? hit.changes : null;
+        renderAiden();
+      } else {
+        const r = computeMerakiRecipe();
+        const presets = {
+          "Sour / Fast": { advice: "Shot ran fast/sour: tighten Meraki grind by 2 steps, nudge Brew Weight +3 g, and bump Brew PID +2°F.", changes: { grindDelta: -2, brewWeight: clamp(r.brewWeight + 3, 10, 99), brewTempF: clamp(r.brewTempF + 2, 185, 208) } },
+          "Balanced": { advice: "Dialed in! Tap Save to Journal below to lock this shot profile.", changes: null },
+          "Bitter / Slow": { advice: "Over-extracted/slow pull: coarsen Meraki grind by 2 steps, trim Brew Weight −3 g, and lower PID −2°F.", changes: { grindDelta: 2, brewWeight: clamp(r.brewWeight - 3, 10, 99), brewTempF: clamp(r.brewTempF - 2, 185, 208) } },
+          "Channeled / Spritz": { advice: "Do 4 full turns with your rotary WDT, level with the gravity distributor, and lengthen Pre-Infusion by +2 s for gentler puck saturation.", changes: { preSec: clamp(r.preSec + 2, 5, 15) } },
+          "Thin Crema": { advice: "Tighten grind 1 step finer and keep Pre-Infusion crisp at 6 s to build body and crema.", changes: { grindDelta: -1, preSec: 6 } }
+        };
+        const hit = presets[chip];
+        state.meraki.coachReply = hit ? hit.advice : "";
+        state.meraki.pendingAdjustment = hit ? hit.changes : null;
+        renderMeraki();
+      }
     }
 
     async function askTasteCoach(machine) {
@@ -1734,17 +2055,28 @@ Milk: ${r.drink.milkMl} mL ${r.milkProfile.name} (${r.drink.iced ? "Cold" : r.st
       const q = (input?.value || "").trim() || state[machine].tasteChip;
       if (!q) return showToast("Select a taste note or type a question");
       if (!state.geminiKey) {
-        state[machine].coachReply = state[machine].coachReply || "Tip: Adjust one variable at a time (grind size first, then brew weight or temperature). Add a Gemini AI key in the top right for custom coaching.";
+        state[machine].coachReply = state[machine].coachReply || "Tip: Adjust one variable at a time (grind size first, then brew weight or temperature). Add a Gemini AI key in the top right for custom AI adjustments.";
         return machine === "aiden" ? renderAiden() : renderMeraki();
       }
       showToast("Asking Gemini Barista...");
       try {
-        const ctx = machine === "aiden"
-          ? JSON.stringify(computeAidenRecipe())
-          : JSON.stringify({ ...computeMerakiRecipe(), actualShotSec: state.meraki.actualShotSec });
-        const reply = await callGemini([{ text: `You are a concise specialty barista for ${machine === "aiden" ? "Fellow Aiden + Ode Gen 2" : "Meraki Gen 2 (brew weight 10-99g)"}. Current setup: ${ctx}. User note/question: "${q}". Give a crisp 2-3 sentence actionable adjustment.` }], false);
-        state[machine].coachReply = reply;
-        if (machine === "aiden") renderAiden(); else renderMeraki();
+        if (machine === "aiden") {
+          const r = computeAidenRecipe();
+          const prompt = `You are an expert specialty barista for Fellow Aiden + Ode Gen 2. Bean: ${JSON.stringify(state.beanDraft)}. Current Aiden recipe: ${JSON.stringify(r)}. User taste feedback/question: "${q}". Return JSON ONLY: {"advice":"2-3 concise sentences explaining why and what to change","changes":{"odeDelta":integer -3 to 3 or 0,"brewTempF":integer 185-212 or null,"bloomTempF":integer 185-212 or null,"bloomSec":integer 15-60 or null,"bloomRatio":1|2|3|null,"pulses":1|2|3|4|null,"pulseSec":integer 15-45 or null}}. Omit or set null for unchanged fields.`;
+          const parsed = await callGemini([{ text: prompt }], true);
+          state.aiden.coachReply = parsed.advice || "Adjustment ready.";
+          const ch = parsed.changes || null;
+          state.aiden.pendingAdjustment = (ch && formatAdjustmentSummary("aiden", ch)) ? ch : null;
+          renderAiden();
+        } else {
+          const r = computeMerakiRecipe();
+          const prompt = `You are an expert specialty barista for Meraki Gen 2 (strict brewWeight 10-99g, grind 1-45, groupTempF must be 86|104|122|140|158). Bean: ${JSON.stringify(state.beanDraft)}. Current Meraki setup: ${JSON.stringify(r)}. Actual shot time: ${state.meraki.actualShotSec || "not provided"} s. User taste feedback/question: "${q}". Return JSON ONLY: {"advice":"2-3 concise sentences explaining why and what to change","changes":{"grindDelta":integer -4 to 4 or 0,"brewWeight":integer 10-99 or null,"brewTempF":integer 185-208 or null,"groupTempF":86|104|122|140|158|null,"preSec":integer 5-15 or null}}. Omit or set null for unchanged fields.`;
+          const parsed = await callGemini([{ text: prompt }], true);
+          state.meraki.coachReply = parsed.advice || "Adjustment ready.";
+          const ch = parsed.changes || null;
+          state.meraki.pendingAdjustment = (ch && formatAdjustmentSummary("meraki", ch)) ? ch : null;
+          renderMeraki();
+        }
       } catch { showToast("Gemini request failed"); }
     }
 
@@ -1758,7 +2090,7 @@ Milk: ${r.drink.milkMl} mL ${r.milkProfile.name} (${r.drink.iced ? "Cold" : r.st
       }
       showToast("Getting Gemini mastery tip...");
       try {
-        state.meraki.masteryTip = await callGemini([{ text: `Give one concrete micro-mastery tip for making a ${r.drink.name} on Meraki Gen 2 with the Ultimate Barista Kit (rotary WDT, gravity distributor, calibrated impact tamper, puck screen, shot mirror, 600mL titanium pitcher). Milk: ${r.milkProfile.name}. Keep it to 2 crisp sentences.` }], false);
+        state.meraki.masteryTip = await callGemini([{ text: `Give one concrete micro-mastery tip for pouring a ${(LATTE_ART_PATTERNS[state.meraki.latteArtPattern]||LATTE_ART_PATTERNS.heart).name} on a ${r.drink.name} with Meraki Gen 2 with the Ultimate Barista Kit (rotary WDT, gravity distributor, calibrated impact tamper, puck screen, shot mirror, 600mL titanium pitcher). Milk: ${r.milkProfile.name}. Keep it to 2 crisp sentences.` }], false);
         renderMeraki();
       } catch { showToast("Gemini tip failed"); }
     }
@@ -1777,6 +2109,7 @@ Milk: ${r.drink.milkMl} mL ${r.milkProfile.name} (${r.drink.iced ? "Cold" : r.st
       if (visible.length) {
         state.activeBeanId = visible[0].id;
         state.beanDraft = { ...visible[0] };
+        applyBaristaMerakiPrefill(visible[0]);
       }
       renderAll();
     })();
