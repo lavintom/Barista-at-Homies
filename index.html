@@ -107,28 +107,32 @@
 <body class="min-h-screen pb-24 sm:pb-10">
   <!-- Minimalist Fellow-Style Frosted Header -->
   <header class="sticky top-0 z-30 bg-[#f7f6f3]/90 backdrop-blur-md border-b border-[#e6e4de] ios-safe-top">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <div class="w-8 h-8 rounded-full bg-[#141414] text-white flex items-center justify-center shadow-xs">
           <i data-lucide="coffee" class="w-4 h-4"></i>
         </div>
         <div>
           <h1 class="text-[15px] font-semibold tracking-tight text-[#141414] leading-tight">Dial-In Studio</h1>
-          <p class="text-[11px] text-[#6e6c67] leading-tight">Aiden • Ode Gen 2 • Meraki Gen 2</p>
+          <p class="text-[11px] text-[#6e6c67] leading-tight whitespace-nowrap">Aiden • Ode 2 • Meraki</p>
         </div>
       </div>
 
       <!-- Desktop Segmented Control -->
-      <nav class="hidden sm:inline-flex bg-[#ebe9e3] p-1 rounded-full" aria-label="Machine Mode">
-        <button id="nav-drip" type="button" class="px-4 py-1.5 text-xs font-semibold rounded-full transition-all flex items-center gap-1.5">
+      <nav class="hidden sm:inline-flex items-center gap-0.5 bg-[#ebe9e3]/90 border border-[#dfdcd4] p-1 rounded-full shadow-inner" aria-label="Machine Mode">
+        <button id="nav-drip" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all flex items-center gap-1.5 whitespace-nowrap">
           <i data-lucide="droplets" class="w-3.5 h-3.5"></i>
           <span>Fellow Aiden</span>
         </button>
-        <button id="nav-espresso" type="button" class="px-4 py-1.5 text-xs font-semibold rounded-full transition-all flex items-center gap-1.5">
+        <button id="nav-espresso" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all flex items-center gap-1.5 whitespace-nowrap">
           <i data-lucide="gauge" class="w-3.5 h-3.5"></i>
           <span>Meraki Gen 2</span>
         </button>
-        <button id="nav-saved" type="button" class="px-4 py-1.5 text-xs font-semibold rounded-full transition-all flex items-center gap-1.5">
+        <button id="nav-care" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
+          <span>Care</span>
+        </button>
+        <button id="nav-saved" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all flex items-center gap-1.5 whitespace-nowrap">
           <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
           <span>Saved <span id="saved-count-badge" class="ml-0.5 px-1.5 py-0.2 rounded-full bg-black/10 text-[10px] font-mono-num">0</span></span>
         </button>
@@ -136,7 +140,7 @@
 
       <!-- Right Controls: Gemini AI Barista + Unit Toggle -->
       <div class="flex items-center gap-1.5">
-        <button id="btn-ai-settings" type="button" title="Configure Gemini AI Barista" class="px-3 py-1.5 rounded-full bg-white hover:bg-stone-100 border border-[#e6e4de] text-xs font-semibold text-[#141414] transition-colors flex items-center gap-1.5 shadow-2xs">
+        <button id="btn-ai-settings" type="button" title="Configure Gemini AI Barista" class="px-3 py-1.5 rounded-full bg-white hover:bg-stone-100 border border-[#e6e4de] text-xs font-semibold text-[#141414] transition-colors flex items-center gap-1.5 shadow-2xs whitespace-nowrap">
           <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-[#b8b5ad]"></span>
           <span id="ai-status-text">Gemini AI</span>
         </button>
@@ -147,17 +151,24 @@
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-5">
+  <!-- Main Workspace (Minimal Chronological Barista Flow: 01 Bean -> 02 Brew -> 03 Taste & Calibrate) -->
+  <main class="max-w-3xl mx-auto px-4 sm:px-6 py-5">
     <!-- Active Workspace (Drip or Espresso) -->
-    <div id="workspace-view" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- LEFT COLUMN: Bean Input + Taste Calibration Coach -->
-      <section class="lg:col-span-5 space-y-5">
+    <div id="workspace-view" class="space-y-5">
+      <!-- STEP 01: Bean Selection & Detection -->
+      <section class="space-y-4">
         <!-- Bean Configuration Card -->
         <div class="fellow-card p-5">
-          <div class="flex items-center justify-between gap-2 mb-3.5">
-            <span class="fellow-label">Coffee Bean Profile</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="fellow-label">01 • Coffee Bean</span>
+              <span id="bean-summary-pill" class="text-[11px] font-medium text-[#6e6c67] bg-[#f2f0eb] px-2.5 py-0.5 rounded-full">Medium • Washed</span>
+            </div>
             <div class="flex items-center gap-1.5">
+              <button id="btn-toggle-bean-details" type="button" class="text-[11px] px-2.5 py-1 rounded-full bg-[#f2f0eb] hover:bg-[#e6e4de] text-[#141414] font-medium transition flex items-center gap-1">
+                <span>Edit Details</span>
+                <i data-lucide="chevron-down" class="w-3 h-3"></i>
+              </button>
               <button id="btn-save-pantry" type="button" class="text-[11px] px-2.5 py-1 rounded-full bg-[#141414] hover:bg-stone-800 text-white font-semibold transition">
                 + Pantry
               </button>
@@ -208,6 +219,7 @@
             <p id="bag-parser-status" class="hidden mt-2 text-[11px] font-medium text-[#57534e]"></p>
           </div>
 
+          <div id="bean-details-drawer" class="hidden pt-3 mt-1 border-t border-[#e6e4de]">
           <!-- Manual Bean Name -->
           <div class="mb-4">
             <label for="input-bean-name" class="block fellow-label mb-1.5">Bean Name / Roaster</label>
@@ -261,69 +273,36 @@
               <option value="frozen">Frozen & Thawed Sealed</option>
             </select>
           </div>
-        </div>
-
-        <!-- Taste Calibration Coach -->
-        <div class="fellow-card p-5">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <span class="fellow-label">Taste Calibration Coach</span>
-            <button id="btn-reset-calibration" type="button" class="hidden text-[11px] font-semibold text-[#b36a35] hover:underline">
-              Reset Baseline
-            </button>
-          </div>
-          <p class="text-xs text-[#6e6c67] mb-3.5">
-            Tap what you tasted in your cup or shot to get prioritized adjustments, or fine-tune any setting directly with <strong>− / +</strong>.
-          </p>
-
-          <div id="taste-chips" class="flex flex-wrap gap-1.5 mb-3"></div>
-
-          <!-- Free-form AI Barista Taste Note -->
-          <div class="mb-3.5 flex gap-1.5">
-            <input
-              id="input-taste-freeform"
-              type="text"
-              placeholder="Or describe taste (e.g., papery, sour at 22s, thin crema)..."
-              class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[#e6e4de] bg-[#faf9f7] focus:bg-white focus:outline-none focus:border-[#141414] text-[#141414]"
-            />
-            <button id="btn-ask-barista" type="button" class="px-3.5 py-2 rounded-xl bg-[#141414] hover:bg-stone-800 text-white text-xs font-semibold transition shrink-0 flex items-center gap-1">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-              <span>Ask</span>
-            </button>
-          </div>
-
-          <div id="calibration-output" class="rounded-2xl border border-[#e6e4de] bg-[#f7f6f3] p-3.5">
-            <p class="text-xs text-[#6e6c67]">Select any taste note above to calibrate your recipe.</p>
-          </div>
-
-          <div id="calibration-actions" class="hidden mt-3 flex items-center gap-2">
-            <button id="btn-apply-adjustments" type="button" class="flex-1 py-2.5 px-4 rounded-full bg-[#141414] hover:bg-stone-800 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
-              <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
-              <span>Apply to Recipe</span>
-            </button>
-            <button id="btn-clear-symptoms" type="button" class="py-2.5 px-4 rounded-full bg-[#f2f0eb] hover:bg-[#e6e4de] text-[#141414] text-xs font-semibold transition">
-              Clear
-            </button>
-          </div>
-
-          <div id="active-offsets-banner" class="hidden mt-3 rounded-xl bg-[#f7f6f3] border border-[#e6e4de] px-3 py-2 text-xs text-[#141414] flex items-center justify-between gap-2">
-            <span id="active-offsets-text" class="font-medium truncate">Custom adjustments active</span>
-            <span class="font-mono-num font-semibold text-[10px] bg-[#141414] text-white px-2 py-0.5 rounded-full shrink-0" id="calibration-step-count">Tuned</span>
           </div>
         </div>
+
       </section>
 
-      <!-- RIGHT COLUMN: Curated Machine Settings -->
-      <section class="lg:col-span-7 space-y-5">
+      <!-- STEP 2: Curated Machine Settings -->
+      <section class="space-y-5">
         <!-- ================= DRIP MODE: FELLOW ODE 2 + AIDEN ================= -->
         <div id="panel-drip" class="space-y-5">
           <!-- Basket & Volume Card -->
           <div class="fellow-card p-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
               <div>
-                <span class="fellow-label">Fellow Aiden • Curated Profile</span>
+                <span class="fellow-label">02 • Brew • Fellow Aiden & Ode Gen 2</span>
                 <h2 id="drip-bean-heading" class="text-xl font-semibold tracking-tight text-[#141414] mt-0.5">Parisi Bolivian Organic</h2>
               </div>
-              <span class="text-[11px] text-[#6e6c67] bg-[#f2f0eb] px-2.5 py-1 rounded-full font-medium">25 mL steps</span>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-ai-dial-aiden" type="button" class="text-[11px] px-3 py-1.5 rounded-full bg-[#141414] hover:bg-stone-800 text-white font-semibold transition flex items-center gap-1">
+                  <i data-lucide="sparkles" class="w-3 h-3"></i>
+                  <span>AI Dial-In</span>
+                </button>
+                <span class="text-[11px] text-[#6e6c67] bg-[#f2f0eb] px-2.5 py-1 rounded-full font-medium">25 mL steps</span>
+              </div>
+            </div>
+
+            <!-- Brew Style Switcher: Hot Drip | Flash Cold Brew | Traditional Cold Brew -->
+            <div class="grid grid-cols-3 gap-0.5 bg-[#ebe9e3]/90 border border-[#dfdcd4] p-1 rounded-full mb-4" role="tablist" aria-label="Aiden Brew Style">
+              <button id="btn-style-hot" type="button" class="py-1.5 px-2 rounded-full text-xs font-semibold transition text-center">Hot Drip</button>
+              <button id="btn-style-flash" type="button" class="py-1.5 px-2 rounded-full text-xs font-semibold transition text-center">Flash Cold Brew</button>
+              <button id="btn-style-cold" type="button" class="py-1.5 px-2 rounded-full text-xs font-semibold transition text-center">Traditional Cold</button>
             </div>
 
             <!-- GREEN (Single Serve) vs BLUE (Batch Brew) Basket Cards -->
@@ -375,6 +354,7 @@
                 <span id="aiden-vol-mid">300 mL</span>
                 <span id="aiden-vol-max">450 mL</span>
               </div>
+              <div id="aiden-cold-strip" class="hidden mt-3 pt-3 border-t border-black/10 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
               <div id="aiden-cap-warning" class="hidden mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-medium">
                 <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
                 Ratio widened automatically to stay within Blue Basket 82.5 g max dose
@@ -382,31 +362,31 @@
             </div>
           </div>
 
-          <!-- Fellow Ode Gen 2 Matte Black Dial Card (Stepped Clicks Notation) -->
-          <div class="bg-[#141414] text-white rounded-[1.35rem] p-5 shadow-xs">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+          <!-- Fellow Ode Gen 2 Matte Black Dial Card (Compact Stepped Dial) -->
+          <div class="bg-[#141414] text-white rounded-[1.25rem] px-4 py-3.5 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div>
-                <p class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-stone-400">Fellow Ode Gen 2 • Stepped Dial</p>
-                <h3 class="text-xs text-stone-400 mt-0.5">64mm Flat Burrs • Whole Number + Clicks (2 clicks between numbers)</h3>
+                <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-stone-400">Fellow Ode Gen 2 • Stepped Dial</p>
+                <h3 class="text-[11px] text-stone-400">64mm Flat Burrs • Whole Number + Clicks</h3>
               </div>
-              <div class="flex items-center gap-2.5">
-                <button id="btn-ode-finer" type="button" title="1 click finer" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-lg flex items-center justify-center transition">−</button>
-                <div class="text-center min-w-[110px]">
-                  <span id="ode-grind-value" class="font-mono-num text-2xl sm:text-3xl font-bold text-white tracking-tight">5 + 1</span>
-                  <div id="ode-grind-sub" class="text-[10px] uppercase tracking-wider text-stone-400">1 click past 5</div>
+              <div class="flex items-center gap-2">
+                <button id="btn-ode-finer" type="button" title="1 click finer" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-sm flex items-center justify-center transition">−</button>
+                <div class="text-center min-w-[88px]">
+                  <span id="ode-grind-value" class="font-mono-num text-xl sm:text-2xl font-bold text-white tracking-tight">5 + 1</span>
+                  <div id="ode-grind-sub" class="text-[9.5px] uppercase tracking-wider text-stone-400 leading-tight">1 click past 5</div>
                 </div>
-                <button id="btn-ode-coarser" type="button" title="1 click coarser" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-lg flex items-center justify-center transition">+</button>
-                <span id="ode-grind-delta" class="hidden delta-badge text-[11px] font-mono-num font-semibold px-2 py-0.5 rounded-full bg-white/15 text-amber-300"></span>
+                <button id="btn-ode-coarser" type="button" title="1 click coarser" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-sm flex items-center justify-center transition">+</button>
+                <span id="ode-grind-delta" class="hidden delta-badge text-[10px] font-mono-num font-semibold px-2 py-0.5 rounded-full bg-white/15 text-amber-300"></span>
               </div>
             </div>
 
-            <!-- Visual 1-11 Dial Bar -->
-            <div class="relative pt-2 pb-1">
-              <div class="h-2 w-full rounded-full bg-white/15 overflow-hidden">
+            <!-- Compact Visual 1-11 Dial Bar -->
+            <div class="relative pt-1.5 pb-0.5">
+              <div class="h-1.5 w-full rounded-full bg-white/15 overflow-hidden">
                 <div id="ode-dial-fill" class="h-full bg-white transition-all duration-300" style="width: 45%"></div>
               </div>
-              <div id="ode-dial-marker" class="absolute top-0.5 -ml-2 w-4 h-5 rounded-full bg-white border-2 border-[#141414] shadow transition-all duration-300" style="left: 45%"></div>
-              <div class="flex justify-between text-[10px] font-mono-num text-stone-400 mt-2">
+              <div id="ode-dial-marker" class="absolute top-0.5 -ml-1.5 w-3 h-3.5 rounded-full bg-white border-2 border-[#141414] shadow transition-all duration-300" style="left: 45%"></div>
+              <div class="flex justify-between text-[9.5px] font-mono-num text-stone-400 mt-1.5">
                 <span>1</span>
                 <span>3</span>
                 <span>5</span>
@@ -415,7 +395,7 @@
                 <span>11</span>
               </div>
             </div>
-            <p id="ode-grind-note" class="mt-2.5 text-xs text-stone-300"></p>
+            <p id="ode-grind-note" class="mt-1.5 text-[11px] text-stone-300"></p>
           </div>
 
           <!-- Fellow Aiden Core Brew & Bloom Settings -->
@@ -437,8 +417,11 @@
               <div id="aiden-timeline-legend" class="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-[11px] text-[#6e6c67]"></div>
             </div>
 
+            <!-- Traditional Cold Brew Protocol Card (Visible only in Traditional Cold Brew mode) -->
+            <div id="aiden-coldbrew-card" class="hidden rounded-2xl border border-[#e6e4de] bg-[#f7f6f3] p-4"></div>
+
             <!-- Green Single Serve & Blue Batch Pulses -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div id="aiden-pulses-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               <div id="card-single-pulses" class="rounded-2xl border-2 p-4 transition">
                 <div class="flex items-center justify-between gap-1 mb-1.5">
                   <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#167956]">
@@ -465,20 +448,7 @@
             </div>
           </div>
 
-          <!-- Drip Action Bar -->
-          <div class="fellow-card p-4 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <button id="btn-copy-drip" type="button" class="px-4 py-2 rounded-full bg-[#f2f0eb] hover:bg-[#e6e4de] text-[#141414] text-xs font-semibold transition flex items-center gap-1.5">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                <span>Copy Profile</span>
-              </button>
-              <button id="btn-open-save-drip" type="button" class="px-4 py-2 rounded-full bg-[#141414] hover:bg-stone-800 text-white text-xs font-semibold transition flex items-center gap-1.5">
-                <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
-                <span>Save to Journal</span>
-              </button>
-            </div>
-            <p class="text-[11px] text-[#6e6c67]">Rinse filter & discard rinse water before brewing.</p>
-          </div>
+
         </div>
 
         <!-- ================= ESPRESSO MODE: MERAKI GEN 2 ================= -->
@@ -487,53 +457,66 @@
           <div class="fellow-card p-5">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
               <div>
-                <span class="fellow-label">Meraki Gen 2 • Curated Recipe</span>
+                <span class="fellow-label">02 • Pull & Assemble • Meraki Gen 2</span>
                 <h2 id="espresso-bean-heading" class="text-xl font-semibold tracking-tight text-[#141414] mt-0.5">Parisi Bolivian Organic</h2>
               </div>
-              <span class="text-[11px] font-medium text-[#6e6c67] bg-[#f2f0eb] px-2.5 py-1 rounded-full">Warm up ~10 min</span>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-ai-dial-meraki" type="button" class="text-[11px] px-3 py-1.5 rounded-full bg-[#f2f0eb] hover:bg-[#e6e4de] text-[#141414] font-semibold transition flex items-center gap-1">
+                  <i data-lucide="sparkles" class="w-3 h-3"></i>
+                  <span>AI Dial-In</span>
+                </button>
+                <button id="btn-open-custom-drink" type="button" class="text-[11px] px-3 py-1.5 rounded-full bg-[#141414] hover:bg-stone-800 text-white font-semibold transition flex items-center gap-1">
+                  <i data-lucide="plus" class="w-3 h-3"></i>
+                  <span>Custom Drink</span>
+                </button>
+                <span class="text-[11px] font-medium text-[#6e6c67] bg-[#f2f0eb] px-2.5 py-1 rounded-full">Warm up ~10 min</span>
+              </div>
             </div>
 
-            <div id="drink-selector" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            <div id="drink-selector" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
           </div>
 
-          <!-- Meraki Grind Dial Card -->
-          <div class="bg-[#141414] text-white rounded-[1.35rem] p-5 shadow-xs">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+          <!-- Meraki Grind Dial Card (Compact) -->
+          <div class="bg-[#141414] text-white rounded-[1.25rem] px-4 py-3.5 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div>
-                <p class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-stone-400">Meraki Gen 2 • Integrated Grinder</p>
-                <h3 class="text-xs text-stone-400 mt-0.5">37mm Conical Burrs • Dial 1–45</h3>
+                <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-stone-400">Meraki Gen 2 • Integrated Grinder</p>
+                <h3 class="text-[11px] text-stone-400">37mm Conical Burrs • Dial 1–45</h3>
               </div>
-              <div class="flex items-center gap-2.5">
-                <button id="btn-meraki-finer" type="button" title="1 step finer" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-lg flex items-center justify-center transition">−</button>
-                <div class="text-center min-w-[60px]">
-                  <span id="meraki-grind-value" class="font-mono-num text-3xl font-bold text-white">15</span>
-                  <div class="text-[10px] uppercase tracking-wider text-stone-400">Grind Dial</div>
+              <div class="flex items-center gap-2">
+                <button id="btn-meraki-finer" type="button" title="1 step finer" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-sm flex items-center justify-center transition">−</button>
+                <div class="text-center min-w-[54px]">
+                  <span id="meraki-grind-value" class="font-mono-num text-xl sm:text-2xl font-bold text-white">15</span>
+                  <div class="text-[9.5px] uppercase tracking-wider text-stone-400 leading-tight">Grind Dial</div>
                 </div>
-                <button id="btn-meraki-coarser" type="button" title="1 step coarser" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-lg flex items-center justify-center transition">+</button>
-                <span id="meraki-grind-delta" class="hidden delta-badge text-[11px] font-mono-num font-semibold px-2 py-0.5 rounded-full bg-white/15 text-amber-300"></span>
+                <button id="btn-meraki-coarser" type="button" title="1 step coarser" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-sm flex items-center justify-center transition">+</button>
+                <span id="meraki-grind-delta" class="hidden delta-badge text-[10px] font-mono-num font-semibold px-2 py-0.5 rounded-full bg-white/15 text-amber-300"></span>
               </div>
             </div>
 
-            <div class="relative pt-2 pb-1">
-              <div class="h-2 w-full rounded-full bg-white/15 overflow-hidden">
+            <div class="relative pt-1.5 pb-0.5">
+              <div class="h-1.5 w-full rounded-full bg-white/15 overflow-hidden">
                 <div id="meraki-dial-fill" class="h-full bg-white transition-all duration-300" style="width: 33%"></div>
               </div>
-              <div id="meraki-dial-marker" class="absolute top-0.5 -ml-2 w-4 h-5 rounded-full bg-white border-2 border-[#141414] shadow transition-all duration-300" style="left: 33%"></div>
-              <div class="flex justify-between text-[10px] font-mono-num text-stone-400 mt-2">
+              <div id="meraki-dial-marker" class="absolute top-0.5 -ml-1.5 w-3 h-3.5 rounded-full bg-white border-2 border-[#141414] shadow transition-all duration-300" style="left: 33%"></div>
+              <div class="flex justify-between text-[9.5px] font-mono-num text-stone-400 mt-1.5">
                 <span>1 (Finest)</span>
                 <span>15 (Espresso)</span>
                 <span>30</span>
                 <span>45 (Coarse)</span>
               </div>
             </div>
-            <p id="meraki-grind-note" class="mt-2.5 text-xs text-stone-300"></p>
+            <p id="meraki-grind-note" class="mt-1.5 text-[11px] text-stone-300"></p>
           </div>
 
           <!-- Strictly Adjustable Meraki Gen 2 Controls -->
           <div class="fellow-card p-5 space-y-4">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="fellow-label">Meraki Gen 2 • Machine Settings</span>
-              <span class="text-[11px] text-[#6e6c67]">Adjustable on machine</span>
+              <button id="btn-toggle-puckscreen" type="button" class="text-[11px] px-2.5 py-1 rounded-full border font-semibold transition flex items-center gap-1.5">
+                <span id="puck-dot" class="w-2 h-2 rounded-full bg-[#167956]"></span>
+                <span id="puck-label">Puck Screen: ON (−0.5g headroom)</span>
+              </button>
             </div>
 
             <!-- Core Brew Grid: Grind Weight, Brew Weight, Brew Temp, Group Head Temp -->
@@ -548,7 +531,13 @@
 
           <!-- Drink Build & Cup Visualizer -->
           <div class="fellow-card p-5">
-            <span class="fellow-label block mb-3" id="drink-build-title">Drink Assembly — Espresso</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="fellow-label" id="drink-build-title">Drink Assembly — Espresso</span>
+              <button id="btn-alpha-coach" type="button" class="text-[11px] px-3 py-1 rounded-full bg-[#f2f0eb] hover:bg-[#141414] hover:text-white text-[#141414] font-semibold transition flex items-center gap-1">
+                <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+                <span>Alpha Mastery & Latte Art</span>
+              </button>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
               <div class="sm:col-span-4 flex justify-center">
                 <div id="drink-cup-svg" class="w-36 h-36 flex items-center justify-center"></div>
@@ -557,22 +546,135 @@
             </div>
           </div>
 
-          <!-- Espresso Action Bar -->
-          <div class="fellow-card p-4 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <button id="btn-copy-espresso" type="button" class="px-4 py-2 rounded-full bg-[#f2f0eb] hover:bg-[#e6e4de] text-[#141414] text-xs font-semibold transition flex items-center gap-1.5">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                <span>Copy Recipe</span>
-              </button>
-              <button id="btn-open-save-espresso" type="button" class="px-4 py-2 rounded-full bg-[#141414] hover:bg-stone-800 text-white text-xs font-semibold transition flex items-center gap-1.5">
-                <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
-                <span>Save to Journal</span>
-              </button>
-            </div>
-            <p class="text-[11px] text-[#6e6c67]">Adjust 1 setting at a time: Grind → Brew Weight → Temp.</p>
-          </div>
+
         </div>
       </section>
+
+      <!-- STEP 03: Taste & Calibrate (Bottom of Every Tab) -->
+      <section class="space-y-4">
+        <!-- Taste Calibration Coach -->
+        <div class="fellow-card p-5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="fellow-label">03 • Taste & Calibrate (After Sipping)</span>
+            <button id="btn-reset-calibration" type="button" class="hidden text-[11px] font-semibold text-[#b36a35] hover:underline">
+              Reset Baseline
+            </button>
+          </div>
+          <p class="text-xs text-[#6e6c67] mb-3.5">
+            Tap what you tasted in your cup or shot to get prioritized adjustments, or fine-tune any setting directly with <strong>− / +</strong>.
+          </p>
+
+          <!-- Meraki Actual Shot Time Input (Visible on Meraki tab only) -->
+          <div id="meraki-shot-time-row" class="hidden mb-3.5 rounded-2xl border border-[#e6e4de] bg-[#f7f6f3] p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <label for="input-actual-shot-sec" class="fellow-label block">Actual Shot Time (sec)</label>
+                <span id="shot-target-hint" class="text-[11px] text-[#6e6c67]">Target: 26–30 s from pump start</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="shot-time-status" class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-full"></span>
+                <input
+                  id="input-actual-shot-sec"
+                  type="number"
+                  inputmode="numeric"
+                  min="5"
+                  max="90"
+                  placeholder="sec"
+                  class="w-20 px-3 py-1.5 rounded-xl border border-[#e6e4de] bg-white text-center font-mono-num font-semibold text-[#141414] focus:outline-none focus:border-[#141414]"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div id="taste-chips" class="flex flex-wrap gap-1.5 mb-3"></div>
+
+          <!-- Free-form AI Barista Taste Note -->
+          <div class="mb-3.5 flex gap-1.5">
+            <input
+              id="input-taste-freeform"
+              type="text"
+              placeholder="Or describe taste (e.g., papery, sour at 22s, thin crema)..."
+              class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[#e6e4de] bg-[#faf9f7] focus:bg-white focus:outline-none focus:border-[#141414] text-[#141414]"
+            />
+            <button id="btn-ask-barista" type="button" class="px-3.5 py-2 rounded-xl bg-[#141414] hover:bg-stone-800 text-white text-xs font-semibold transition shrink-0 flex items-center gap-1">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Ask</span>
+            </button>
+          </div>
+
+          <div id="calibration-output" class="rounded-2xl border border-[#e6e4de] bg-[#f7f6f3] p-3.5">
+            <p class="text-xs text-[#6e6c67]">Select any taste note above to calibrate your recipe.</p>
+          </div>
+
+          <div id="calibration-actions" class="hidden mt-3 flex items-center gap-2">
+            <button id="btn-apply-adjustments" type="button" class="flex-1 py-2.5 px-4 rounded-full bg-[#141414] hover:bg-stone-800 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+              <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+              <span>Apply to Recipe</span>
+            </button>
+            <button id="btn-clear-symptoms" type="button" class="py-2.5 px-4 rounded-full bg-[#f2f0eb] hover:bg-[#e6e4de] text-[#141414] text-xs font-semibold transition">
+              Clear
+            </button>
+          </div>
+
+          <div id="active-offsets-banner" class="hidden mt-3 rounded-xl bg-[#f7f6f3] border border-[#e6e4de] px-3 py-2 text-xs text-[#141414] flex items-center justify-between gap-2">
+            <span id="active-offsets-text" class="font-medium truncate">Custom adjustments active</span>
+            <span class="font-mono-num font-semibold text-[10px] bg-[#141414] text-white px-2 py-0.5 rounded-full shrink-0" id="calibration-step-count">Tuned</span>
+          </div>
+        </div>
+        <!-- Bottom Action Bar: Copy Recipe & Save to Journal -->
+        <div id="bottom-actions-drip" class="fellow-card p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button id="btn-copy-drip" type="button" class="px-4 py-2 rounded-full bg-[#f2f0eb] hover:bg-[#e6e4de] text-[#141414] text-xs font-semibold transition flex items-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copy Profile</span>
+            </button>
+            <button id="btn-open-save-drip" type="button" class="px-4 py-2 rounded-full bg-[#141414] hover:bg-stone-800 text-white text-xs font-semibold transition flex items-center gap-1.5">
+              <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
+              <span>Save to Journal</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-[#6e6c67]">Rinse filter & discard rinse water before brewing.</p>
+        </div>
+
+        <div id="bottom-actions-espresso" class="hidden fellow-card p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button id="btn-copy-espresso" type="button" class="px-4 py-2 rounded-full bg-[#f2f0eb] hover:bg-[#e6e4de] text-[#141414] text-xs font-semibold transition flex items-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copy Recipe</span>
+            </button>
+            <button id="btn-open-save-espresso" type="button" class="px-4 py-2 rounded-full bg-[#141414] hover:bg-stone-800 text-white text-xs font-semibold transition flex items-center gap-1.5">
+              <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
+              <span>Save to Journal</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-[#6e6c67]">Adjust 1 setting at a time: Grind → Brew Weight → Temp.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= MACHINE CARE & MAINTENANCE VIEW ================= -->
+    <div id="care-view" class="hidden space-y-5">
+      <div class="fellow-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="fellow-label">Equipment Care</span>
+            <h2 class="text-xl font-semibold tracking-tight text-[#141414] mt-0.5">Machine Maintenance</h2>
+          </div>
+          <button id="btn-reset-daily-care" type="button" class="px-3.5 py-1.5 rounded-full bg-[#f2f0eb] hover:bg-[#e6e4de] text-[#141414] text-xs font-semibold transition">
+            Reset Daily Checks
+          </button>
+        </div>
+
+        <!-- Minimal Machine Switcher -->
+        <div class="grid grid-cols-3 gap-0.5 bg-[#ebe9e3]/90 border border-[#dfdcd4] p-1 rounded-full mb-1" role="tablist" aria-label="Select Machine">
+          <button id="btn-care-meraki" type="button" class="py-1.5 px-2 rounded-full text-xs font-semibold transition text-center">Meraki Gen 2</button>
+          <button id="btn-care-aiden" type="button" class="py-1.5 px-2 rounded-full text-xs font-semibold transition text-center">Fellow Aiden</button>
+          <button id="btn-care-ode" type="button" class="py-1.5 px-2 rounded-full text-xs font-semibold transition text-center">Ode Gen 2</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Checklists Container -->
+      <div id="care-sections" class="space-y-4"></div>
     </div>
 
     <!-- ================= SAVED RECIPES / TASTING JOURNAL VIEW ================= -->
@@ -590,23 +692,122 @@
     </div>
   </main>
 
-  <!-- iOS-Style Mobile Bottom Tab Bar -->
-  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-[#f7f6f3]/95 backdrop-blur-md border-t border-[#e6e4de] ios-safe-bottom px-3 pt-2" aria-label="Mobile Navigation">
-    <div class="grid grid-cols-3 gap-1 max-w-md mx-auto">
-      <button id="mob-nav-drip" type="button" class="flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-semibold transition">
-        <i data-lucide="droplets" class="w-5 h-5 mb-0.5"></i>
+  <!-- Floating Frosted-Glass iOS Bottom Tab Dock -->
+  <div class="sm:hidden fixed bottom-0 inset-x-0 z-30 px-4 pb-3 pt-1 pointer-events-none ios-safe-bottom">
+    <nav class="pointer-events-auto max-w-md mx-auto bg-white/90 backdrop-blur-xl border border-[#e6e4de] rounded-full p-1.5 shadow-[0_8px_28px_rgba(20,20,20,0.09)] grid grid-cols-4 gap-1" aria-label="Mobile Navigation">
+      <button id="mob-nav-drip" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-full text-[10.5px] font-semibold transition-all">
+        <i data-lucide="droplets" class="w-4 h-4 mb-0.5"></i>
         <span>Aiden</span>
       </button>
-      <button id="mob-nav-espresso" type="button" class="flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-semibold transition">
-        <i data-lucide="gauge" class="w-5 h-5 mb-0.5"></i>
+      <button id="mob-nav-espresso" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-full text-[10.5px] font-semibold transition-all">
+        <i data-lucide="gauge" class="w-4 h-4 mb-0.5"></i>
         <span>Meraki</span>
       </button>
-      <button id="mob-nav-saved" type="button" class="flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-semibold transition">
-        <i data-lucide="bookmark" class="w-5 h-5 mb-0.5"></i>
-        <span>Saved (<span id="mob-saved-count">0</span>)</span>
+      <button id="mob-nav-care" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-full text-[10.5px] font-semibold transition-all">
+        <i data-lucide="wrench" class="w-4 h-4 mb-0.5"></i>
+        <span>Care</span>
       </button>
+      <button id="mob-nav-saved" type="button" class="relative flex flex-col items-center justify-center py-1.5 rounded-full text-[10.5px] font-semibold transition-all">
+        <i data-lucide="bookmark" class="w-4 h-4 mb-0.5"></i>
+        <span>Saved <span id="mob-saved-count" class="font-mono-num opacity-75">0</span></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Create Custom Meraki Drink Preset Modal -->
+  <div id="custom-drink-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl border border-[#e6e4de] shadow-2xl max-w-md w-full p-5 my-auto">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-full bg-[#141414] text-white flex items-center justify-center">
+            <i data-lucide="cup-soda" class="w-3.5 h-3.5"></i>
+          </div>
+          <h3 class="text-base font-semibold text-[#141414]">New Meraki Drink Preset</h3>
+        </div>
+        <button id="btn-close-drink-modal" type="button" class="p-1.5 text-[#6e6c67] hover:text-[#141414] rounded-full">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-[#6e6c67] mb-3">Create a reusable specialty drink preset (syrups, iced drinks, seasonal lattes) saved permanently to your Meraki tab.</p>
+
+      <!-- 1-Tap Quick Templates -->
+      <div class="mb-3.5">
+        <span class="fellow-label block mb-1.5">Quick-Fill Templates</span>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-drink-tpl="lavender" class="px-2.5 py-1 rounded-full bg-[#f7f6f3] hover:bg-[#ebe9e3] border border-[#e6e4de] text-[11px] font-semibold text-[#141414] transition">Lavender Honey Latte</button>
+          <button type="button" data-drink-tpl="pumpkin" class="px-2.5 py-1 rounded-full bg-[#f7f6f3] hover:bg-[#ebe9e3] border border-[#e6e4de] text-[11px] font-semibold text-[#141414] transition">Pumpkin Spice Latte</button>
+          <button type="button" data-drink-tpl="brownsugar" class="px-2.5 py-1 rounded-full bg-[#f7f6f3] hover:bg-[#ebe9e3] border border-[#e6e4de] text-[11px] font-semibold text-[#141414] transition">Iced Brown Sugar</button>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="cd-name" class="fellow-label">Drink Name / Idea</label>
+            <button id="btn-cd-gemini-fill" type="button" class="text-[11px] px-2.5 py-1 rounded-full bg-[#141414] hover:bg-stone-800 text-white font-semibold transition flex items-center gap-1">
+              <i data-lucide="sparkles" class="w-3 h-3"></i>
+              <span>Auto-Fill with Gemini</span>
+            </button>
+          </div>
+          <input id="cd-name" type="text" placeholder="Type any drink (e.g., Iced Pistachio Latte, Maple Cortado)..." class="w-full px-3 py-2 rounded-xl border border-[#e6e4de] bg-[#faf9f7] focus:bg-white focus:outline-none focus:border-[#141414] text-[#141414]" />
+          <p id="cd-ai-status" class="hidden mt-1.5 text-[11px] font-medium text-[#57534e]"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="cd-style" class="block fellow-label mb-1">Drink Style</label>
+            <select id="cd-style" class="w-full px-3 py-2 rounded-xl border border-[#e6e4de] bg-[#faf9f7] focus:bg-white focus:outline-none focus:border-[#141414] text-[#141414]">
+              <option value="hot_milk">Hot Milk Latte/Drink</option>
+              <option value="iced_milk">Iced Milk Drink</option>
+              <option value="iced_espresso">Iced Espresso / Syrup</option>
+              <option value="hot_espresso">Hot Espresso + Syrup</option>
+            </select>
+          </div>
+          <div>
+            <label for="cd-syrup-amt" class="block fellow-label mb-1">Syrup Amount</label>
+            <input id="cd-syrup-amt" type="text" placeholder="e.g., 15 mL / 2 pumps" class="w-full px-3 py-2 rounded-xl border border-[#e6e4de] bg-[#faf9f7] focus:bg-white focus:outline-none focus:border-[#141414] text-[#141414]" />
+          </div>
+        </div>
+
+        <div>
+          <label for="cd-syrup" class="block fellow-label mb-1">Syrup / Flavoring Ingredients</label>
+          <input id="cd-syrup" type="text" placeholder="e.g., Lavender syrup + honey, Pumpkin spice sauce..." class="w-full px-3 py-2 rounded-xl border border-[#e6e4de] bg-[#faf9f7] focus:bg-white focus:outline-none focus:border-[#141414] text-[#141414]" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="cd-dose" class="block fellow-label mb-1">Espresso Dose (g)</label>
+            <input id="cd-dose" type="number" step="0.5" min="8" max="22" value="18.5" class="w-full px-3 py-2 rounded-xl border border-[#e6e4de] bg-[#faf9f7] focus:bg-white focus:outline-none focus:border-[#141414] font-mono-num text-[#141414]" />
+          </div>
+          <div>
+            <label for="cd-ratio" class="block fellow-label mb-1">Brew Ratio (1:X)</label>
+            <input id="cd-ratio" type="number" step="0.1" min="1.4" max="3.0" value="1.9" class="w-full px-3 py-2 rounded-xl border border-[#e6e4de] bg-[#faf9f7] focus:bg-white focus:outline-none focus:border-[#141414] font-mono-num text-[#141414]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="cd-milk-ml" class="block fellow-label mb-1">Milk Volume (mL)</label>
+            <input id="cd-milk-ml" type="number" step="10" min="0" max="350" value="200" class="w-full px-3 py-2 rounded-xl border border-[#e6e4de] bg-[#faf9f7] focus:bg-white focus:outline-none focus:border-[#141414] font-mono-num text-[#141414]" />
+          </div>
+          <div>
+            <label for="cd-ice-g" class="block fellow-label mb-1">Ice (g, if iced)</label>
+            <input id="cd-ice-g" type="number" step="10" min="0" max="250" value="0" class="w-full px-3 py-2 rounded-xl border border-[#e6e4de] bg-[#faf9f7] focus:bg-white focus:outline-none focus:border-[#141414] font-mono-num text-[#141414]" />
+          </div>
+        </div>
+
+        <div>
+          <label for="cd-notes" class="block fellow-label mb-1">Garnish / Prep Note (optional)</label>
+          <input id="cd-notes" type="text" placeholder="e.g., Top with cinnamon dust or dried lavender..." class="w-full px-3 py-2 rounded-xl border border-[#e6e4de] bg-[#faf9f7] focus:bg-white focus:outline-none focus:border-[#141414] text-[#141414]" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 mt-4">
+        <button id="btn-cancel-drink-modal" type="button" class="px-4 py-2 rounded-full bg-[#f2f0eb] hover:bg-[#e6e4de] text-[#141414] text-xs font-semibold">Cancel</button>
+        <button id="btn-save-custom-drink" type="button" class="px-5 py-2 rounded-full bg-[#141414] hover:bg-stone-800 text-white text-xs font-semibold">Add Drink Preset</button>
+      </div>
     </div>
-  </nav>
+  </div>
 
   <!-- Save Recipe Modal -->
   <div id="save-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
@@ -690,6 +891,14 @@
   <div id="toast-container" class="fixed bottom-20 sm:bottom-5 right-4 z-50 pointer-events-none"></div>
 
   <script>
+    // =========================================================================
+    // 0. GEMINI AI AGENT KEY (OPTIONAL PRIVATE SLOT)
+    // =========================================================================
+    // IMPORTANT FOR GITHUB PAGES: Keep this blank if your GitHub repo is PUBLIC
+    // so your key is never exposed online. Instead, tap the "Gemini AI" button
+    // inside the app to save your key privately in your iPhone's localStorage.
+    const DEFAULT_GEMINI_API_KEY = '';
+
     // =========================================================================
     // 1. CONSTANTS & GROUNDED HARDWARE DATA
     // =========================================================================
@@ -781,13 +990,33 @@
 
     const DRINK_TYPES = [
       {
-        id: 'espresso', name: 'Espresso', subtitle: 'Pure double shot',
+        id: 'single_espresso', name: 'Espresso', subtitle: '9.5 g • Single shot',
+        isMilk: false, ratioDelta: 0, grindDelta: -1, doseDefault: 9.5,
+        milkMl: 0, foamMm: 0, waterMl: 0, iceG: 0, milkTempF: 0, steamLevel: 'medium', cupType: 'demitasse',
+        buildSteps: [
+          'Switch to the 58mm single-shot basket (9.5 g dose) and pre-warm a 2–3 oz demitasse cup.',
+          'Grind 1 step finer than double espresso to maintain puck resistance in the shallower basket.',
+          'Pull ~19 g directly into the cup and swirl gently before sipping.'
+        ]
+      },
+      {
+        id: 'double_espresso', name: 'Double Espresso', subtitle: '18 g • Double shot',
         isMilk: false, ratioDelta: 0, doseDefault: 18.0,
         milkMl: 0, foamMm: 0, waterMl: 0, iceG: 0, milkTempF: 0, steamLevel: 'medium', cupType: 'demitasse',
         buildSteps: [
-          'Pre-warm a 3 oz demitasse cup.',
-          'Pull double shot directly into cup; swirl gently to integrate crema.',
-          'Serve immediately for peak aroma and syrupy body.'
+          'Load 18.0 g into the 58mm double basket and pre-warm a 3 oz demitasse cup.',
+          'Pull ~36 g directly into the cup; swirl gently to integrate crema and heart.',
+          'Serve immediately for full syrupy body and balanced sweetness.'
+        ]
+      },
+      {
+        id: 'caffe_crema', name: 'Caffè Crema', subtitle: 'Long 1:5 • ≤99 g',
+        isMilk: false, ratioDelta: 0, overrideRatio: 5.0, grindDelta: 4, tempDeltaC: -1, doseDefault: 18.0,
+        milkMl: 0, foamMm: 0, waterMl: 0, iceG: 0, milkTempF: 0, steamLevel: 'medium', cupType: 'mug',
+        buildSteps: [
+          'Pre-warm a 6–8 oz coffee mug.',
+          'Use the coarser Meraki grind dial (+4 steps coarser than espresso) so the ~88–90 g pull (within Meraki’s 99 g max) finishes cleanly in 25–30 seconds.',
+          'Serve straight for a rich, crema-topped European Caffè Crema (or top with ~40 mL hot water if you prefer a lighter mug).'
         ]
       },
       {
@@ -874,6 +1103,64 @@
       ]
     };
 
+    const MAINTENANCE_DATA = {
+      meraki: {
+        name: 'Meraki Gen 2 Espresso',
+        before: [
+          { id: 'm_b1', title: 'Warm up ~10 minutes', note: 'Stabilizes the 58mm group head and portafilter before your first pull.' },
+          { id: 'm_b2', title: 'Check filtered water tank', note: 'Use soft/filtered water to protect the dual boilers from scale.' },
+          { id: 'm_b3', title: '2-second blank group flush', note: 'Clears stale water and pre-warms your demitasse or mug.' },
+          { id: 'm_b4', title: 'Quick steam wand purge', note: 'Clears condensation before frothing Kirkland 2% UF or Almond Cow cashew milk.' }
+        ],
+        after: [
+          { id: 'm_a1', title: 'Knock puck & 3-second group flush', note: 'Removes coffee oils from the shower screen immediately after pulling.' },
+          { id: 'm_a2', title: 'Purge & wipe steam wand immediately', note: 'Critical for high-protein ultra-filtered milk & cashew milk so residue never bakes on.' },
+          { id: 'm_a3', title: 'Rinse portafilter, puck screen & dry basket', note: 'Flush puck screen under hot water immediately so fines never clog the mesh; keep basket dry.' },
+          { id: 'm_a4', title: 'Empty & rinse drip tray', note: 'Prevents standing water odor and keeps the integrated brew scale clean.' }
+        ],
+        sustained: [
+          { id: 'm_s1', cadence: 'Weekly', title: 'Backflush with espresso cleaner', note: 'Run blind-basket detergent cycle, then 3–4 clean water flushes.' },
+          { id: 'm_s2', cadence: 'Weekly', title: 'Soak puck screen, basket & steam tip', note: '15-minute warm espresso cleaner soak clears trapped oils from puck screen mesh & wipes WDT/distributor clean.' },
+          { id: 'm_s3', cadence: 'Monthly', title: 'Brush 37mm conical burrs & wipe hopper', note: 'Dry brush only (never water); wipe hopper walls to remove oil buildup.' },
+          { id: 'm_s4', cadence: 'Every 2–3 Mo', title: 'Replace water filter / descale check', note: 'Test water hardness and descale only per Meraki guidance if scale builds up.' }
+        ]
+      },
+      aiden: {
+        name: 'Fellow Aiden Precision Brewer',
+        before: [
+          { id: 'a_b1', title: 'Match basket & showerhead selector', note: 'Green basket = 1-Dot (Single); Blue basket = 3-Dot (Batch).' },
+          { id: 'a_b2', title: 'Pre-rinse paper filter & discard rinse water', note: 'Removes papery taste and preheats the brew chamber.' },
+          { id: 'a_b3', title: 'Fill tank with fresh filtered water', note: 'Avoid distilled water (flat taste) or hard tap water (scale).' }
+        ],
+        after: [
+          { id: 'a_a1', title: 'Discard filter & rinse basket promptly', note: 'Prevents bitter oil residue from staining the Green or Blue basket.' },
+          { id: 'a_a2', title: 'Rinse thermal carafe & brew-through lid', note: 'Swirl warm water through the lid channel so coffee oils do not turn rancid.' },
+          { id: 'a_a3', title: 'Leave lid slightly ajar to air dry', note: 'Keeps the brew head and carafe fresh between brews.' }
+        ],
+        sustained: [
+          { id: 'a_s1', cadence: 'Weekly', title: 'Wash baskets, lid & wipe showerhead', note: 'Warm soapy wash on removable parts; gently wipe showerhead with a damp cloth.' },
+          { id: 'a_s2', cadence: 'Monthly', title: 'Deep-clean thermal carafe', note: 'Soak with warm water + coffee oil remover (e.g., Cafiza) for 20 min, then rinse thoroughly.' },
+          { id: 'a_s3', cadence: 'Every 2–3 Mo', title: 'Run Aiden Descale cycle', note: 'Use a citric-acid coffee descaler when prompted or every ~60–90 brews, followed by 2 clean water flushes.' }
+        ]
+      },
+      ode: {
+        name: 'Fellow Ode Gen 2 Grinder',
+        before: [
+          { id: 'o_b1', title: 'Confirm stepped dial setting', note: 'Adjust finer only while burrs are spinning if beans are inside.' },
+          { id: 'o_b2', title: 'Seat magnetic catch cup cleanly', note: 'Ensures grounds drop straight into the cup with minimal scatter.' }
+        ],
+        after: [
+          { id: 'o_a1', title: 'Flick anti-static knocker 2–3 times', note: 'Clears retained chaff and fines from the exit chute.' },
+          { id: 'o_a2', title: 'Wipe catch cup & lid dry', note: 'Dry cloth or brush keeps fine dust from building up around the magnet.' }
+        ],
+        sustained: [
+          { id: 'o_s1', cadence: 'Weekly', title: 'Brush anti-static ionizer pins', note: 'Use the included brush gently inside the chute exit to keep static control sharp.' },
+          { id: 'o_s2', cadence: 'Monthly', title: 'Dry-brush & vacuum 64mm flat burrs', note: 'Unplug, remove front faceplate & auger, brush burrs dry (never use water on steel burrs).' },
+          { id: 'o_s3', cadence: 'Every 6–12 Mo', title: 'Check burr zero-point calibration', note: 'Re-verify chirp point after deep cleaning so your click numbers stay repeatable.' }
+        ]
+      }
+    };
+
     // Fellow Ode Gen 2: 31 stepped positions (1 to 11, with 2 clicks between whole numbers)
     function odeIndexToParts(idx) {
       const clamped = Math.max(0, Math.min(30, Math.round(idx)));
@@ -903,6 +1190,8 @@
         batchPulses: 0,
         batchPause: 0,
         batchPulseTempDeltas: [0, 0, 0],
+        coldSteepMinDelta: 0,
+        coldSteepHrsOverride: null,
         count: 0
       };
     }
@@ -938,29 +1227,41 @@
         freshness: 'bulk'
       },
       customPresets: [],
+      customDrinks: [],
       dripMode: 'single',
+      aidenStyle: 'hot', // 'hot' | 'flash' | 'cold'
       singleVol: 300,
       batchVol: 900,
-      drinkType: 'espresso',
+      drinkType: 'double_espresso',
       milkType: 'kirkland_2uf',
+      usePuckScreen: true,
       selectedSymptoms: new Set(),
+      actualShotSec: null,
       offsets: {
         drip: freshDripOffsets(),
         espresso: freshEspressoOffsets()
       },
       modalRating: 5,
       savedRecipes: [],
+      careMachine: 'meraki',
+      careLog: {},
       ai: {
-        apiKey: '',
+        apiKey: DEFAULT_GEMINI_API_KEY || '',
         model: 'gemini-2.5-flash',
         busy: false,
         customPlan: null,
-        lastBeanNote: ''
+        lastBeanNote: '',
+        pendingCustomAlphaSteps: null,
+        alphaGuides: {}
       }
     };
 
     function getAllPresets() {
       return [...DEFAULT_PRESETS, ...state.customPresets];
+    }
+
+    function getAllDrinks() {
+      return [...DRINK_TYPES, ...state.customDrinks];
     }
 
     function loadStorage() {
@@ -975,8 +1276,19 @@
           const parsed = JSON.parse(rawPantry);
           if (Array.isArray(parsed)) state.customPresets = parsed;
         }
+        const rawDrinks = localStorage.getItem('barista_custom_drinks_v1');
+        if (rawDrinks) {
+          const parsed = JSON.parse(rawDrinks);
+          if (Array.isArray(parsed)) state.customDrinks = parsed;
+        }
+        const rawCare = localStorage.getItem('barista_care_checks_v1');
+        if (rawCare) {
+          const parsed = JSON.parse(rawCare);
+          if (parsed && typeof parsed === 'object') state.careLog = parsed;
+        }
         const savedKey = localStorage.getItem('barista_gemini_api_key');
         if (savedKey) state.ai.apiKey = savedKey;
+        else if (DEFAULT_GEMINI_API_KEY) state.ai.apiKey = DEFAULT_GEMINI_API_KEY;
         const savedModel = localStorage.getItem('barista_gemini_model');
         if (savedModel) state.ai.model = savedModel;
       } catch (e) {}
@@ -996,6 +1308,14 @@
 
     function persistCustomPresets() {
       try { localStorage.setItem('barista_dial_in_pantry_v1', JSON.stringify(state.customPresets)); } catch (e) {}
+    }
+
+    function persistCustomDrinks() {
+      try { localStorage.setItem('barista_custom_drinks_v1', JSON.stringify(state.customDrinks)); } catch (e) {}
+    }
+
+    function persistCareLog() {
+      try { localStorage.setItem('barista_care_checks_v1', JSON.stringify(state.careLog)); } catch (e) {}
     }
 
     // =========================================================================
@@ -1068,36 +1388,71 @@
         baseOdeSingleIdx = ov.odeSingleIdx + (state.singleVol > 300 ? 1 : 0);
       }
 
+      const style = state.aidenStyle || 'hot';
       const off = state.offsets.drip;
+
+      // Style-specific barista baselines
+      if (style === 'flash') {
+        baseRatio = 11.0;
+        baseTempC = clamp(baseTempC + 1, 88, 99);
+        baseBloomRatio = 2.5;
+        baseBloomTime = Math.max(baseBloomTime, 40);
+        baseSinglePulses = Math.max(2, baseSinglePulses);
+        baseBatchPulses = 2;
+        baseOdeSingleIdx = clamp(baseOdeSingleIdx - 2, 3, 28);
+        baseOdeBatchIdx = clamp(baseOdeBatchIdx - 2, 6, 28);
+      } else if (style === 'cold') {
+        baseRatio = 12.0;
+        baseBloomRatio = 2.0;
+        baseBloomTime = 45;
+        baseOdeSingleIdx = 25; // 9 + 1 click
+        baseOdeBatchIdx = 27;  // 10
+      }
+
       const finalTempC = clamp(baseTempC + off.tempC, 80, 99);
       const finalBloomTempC = clamp(finalTempC + off.bloomTempC, 80, 99);
-      const finalRatioRaw = clamp(Number((baseRatio + off.ratio).toFixed(1)), 12.5, 19.5);
+      const minRatio = style === 'hot' ? 12.5 : 8.5;
+      const finalRatioRaw = clamp(Number((baseRatio + off.ratio).toFixed(1)), minRatio, 19.5);
       const finalBloomRatio = clamp(Number((baseBloomRatio + off.bloomRatio).toFixed(1)), 1.0, 3.5);
       const finalBloomTime = clamp(baseBloomTime + off.bloomTime, 15, 65);
+      // Roast + density-aware ideal cold brew steep time (or Gemini AI override)
+      let baseColdHrs = { light: 15, light_medium: 14, medium: 13, medium_dark: 12, dark: 11 }[b.roast] || 13;
+      if (b.origin === 'africa') baseColdHrs += 1;
+      if (b.process === 'natural' || b.process === 'anaerobic') baseColdHrs -= 0.5;
+      const anchorColdHrs = off.coldSteepHrsOverride !== null ? off.coldSteepHrsOverride : baseColdHrs;
+      const coldSteepHrs = clamp(Number((anchorColdHrs + (off.coldSteepMinDelta || 0)).toFixed(1)), 1.5, 18);
 
       const finalSinglePulses = clamp(baseSinglePulses + off.singlePulses, 1, 4);
       const finalSinglePause = clamp(baseSinglePause + off.singlePause, 10, 45);
       const finalBatchPulses = clamp(baseBatchPulses + off.batchPulses, 1, 3);
       const finalBatchPause = clamp(baseBatchPause + off.batchPause, 10, 45);
 
-      const singleDoseG = Number((state.singleVol / finalRatioRaw).toFixed(1));
-      let batchDoseG = state.batchVol / finalRatioRaw;
+      const singleBrewWater = style === 'flash' ? Math.round((state.singleVol * 0.68) / 5) * 5 : state.singleVol;
+      const singleIceG = style === 'flash' ? Math.max(25, state.singleVol - singleBrewWater) : 0;
+      const batchBrewWater = style === 'flash' ? Math.round((state.batchVol * 0.68) / 5) * 5 : state.batchVol;
+      const batchIceG = style === 'flash' ? Math.max(50, state.batchVol - batchBrewWater) : 0;
+
+      const singleDoseG = Number((singleBrewWater / finalRatioRaw).toFixed(1));
+      let batchDoseG = batchBrewWater / finalRatioRaw;
       let batchRatio = finalRatioRaw;
       let batchCapWarning = false;
       if (batchDoseG > 82.5) {
         batchCapWarning = true;
         batchDoseG = 82.5;
-        batchRatio = Number((state.batchVol / 82.5).toFixed(1));
+        batchRatio = Number((batchBrewWater / 82.5).toFixed(1));
       } else {
         batchDoseG = Number(batchDoseG.toFixed(1));
       }
 
       const activeVol = state.dripMode === 'single' ? state.singleVol : state.batchVol;
+      const activeBrewWater = state.dripMode === 'single' ? singleBrewWater : batchBrewWater;
+      const activeIceG = state.dripMode === 'single' ? singleIceG : batchIceG;
       const activeDoseG = state.dripMode === 'single' ? singleDoseG : batchDoseG;
       const activeRatio = state.dripMode === 'single' ? finalRatioRaw : batchRatio;
+      const effectiveTotalRatio = style === 'flash' ? Number((activeVol / activeDoseG).toFixed(1)) : activeRatio;
       const bloomWaterMl = Math.round(activeDoseG * finalBloomRatio);
 
-      const stepDown = (b.roast === 'medium' || b.roast === 'medium_dark' || b.roast === 'dark' || b.origin === 'italian') && !ov;
+      const stepDown = (b.roast === 'medium' || b.roast === 'medium_dark' || b.roast === 'dark' || b.origin === 'italian') && !ov && style !== 'flash';
       const singlePulseTemps = [];
       for (let i = 0; i < finalSinglePulses; i++) {
         const drop = stepDown && i === finalSinglePulses - 1 && finalSinglePulses > 1 ? 2 : 0;
@@ -1105,7 +1460,7 @@
         singlePulseTemps.push(clamp(finalTempC - drop + userDelta, 80, 99));
       }
 
-      const batchBaseTempC = clamp(finalTempC - 1, 80, 99);
+      const batchBaseTempC = clamp(finalTempC - (style === 'flash' ? 0 : 1), 80, 99);
       const batchPulseTemps = [];
       for (let i = 0; i < finalBatchPulses; i++) {
         const drop = stepDown && i === finalBatchPulses - 1 && finalBatchPulses > 1 ? 1 : 0;
@@ -1122,17 +1477,28 @@
 
       const activePulses = state.dripMode === 'single' ? finalSinglePulses : finalBatchPulses;
       const activePause = state.dripMode === 'single' ? finalSinglePause : finalBatchPause;
-      const estSeconds = finalBloomTime + activePulses * 26 + Math.max(0, activePulses - 1) * activePause + (state.dripMode === 'batch' ? 45 : 20);
+      const estSeconds = style === 'cold'
+        ? coldSteepHrs * 3600
+        : finalBloomTime + activePulses * 26 + Math.max(0, activePulses - 1) * activePause + (state.dripMode === 'batch' ? 45 : 20);
 
       return {
+        style,
         activeVol,
+        activeBrewWater,
+        activeIceG,
         doseG: activeDoseG,
         ratio: activeRatio,
+        effectiveTotalRatio,
         singleVol: state.singleVol,
+        singleBrewWater,
+        singleIceG,
         singleDoseG,
         batchVol: state.batchVol,
+        batchBrewWater,
+        batchIceG,
         batchDoseG,
         batchRatio,
+        coldSteepHrs,
         capWarning: state.dripMode === 'batch' && batchCapWarning,
         brewTempC: state.dripMode === 'single' ? finalTempC : batchBaseTempC,
         bloomRatio: finalBloomRatio,
@@ -1150,7 +1516,7 @@
 
     function computeMerakiRecipe() {
       const b = state.bean;
-      const drink = DRINK_TYPES.find(d => d.id === state.drinkType) || DRINK_TYPES[0];
+      const drink = getAllDrinks().find(d => d.id === state.drinkType) || DRINK_TYPES[0];
 
       // Barista baselines
       let baseBrewTempC = { light: 94, light_medium: 93, medium: 93, medium_dark: 92, dark: 90 }[b.roast] || 93;
@@ -1187,12 +1553,14 @@
       }
 
       const off = state.offsets.espresso;
-      const grindWeightG = clamp(Number((drink.doseDefault + off.dose).toFixed(1)), 14.0, 22.0);
-      const baseBrewWeight = Math.round(grindWeightG * (baseRatio + drink.ratioDelta));
-      const brewWeightG = clamp(Math.round(baseBrewWeight + off.brewWeightDelta), 20, 70);
+      const puckTrim = (state.usePuckScreen && drink.doseDefault >= 18.0) ? -0.5 : 0;
+      const grindWeightG = clamp(Number((drink.doseDefault + puckTrim + off.dose).toFixed(1)), 7.0, 22.0);
+      const targetRatio = drink.overrideRatio ? drink.overrideRatio : (baseRatio + drink.ratioDelta);
+      const baseBrewWeight = Math.round(grindWeightG * targetRatio);
+      const brewWeightG = clamp(Math.round(baseBrewWeight + off.brewWeightDelta), 10, 99);
       const effectiveRatio = Number((brewWeightG / grindWeightG).toFixed(2));
-      const grindDial = clamp(Math.round(baseGrind + off.grindSteps), 1, 45);
-      const brewTempC = clamp(Math.round(baseBrewTempC + off.brewTempC), 85, 97);
+      const grindDial = clamp(Math.round(baseGrind + (drink.grindDelta || 0) + off.grindSteps), 1, 45);
+      const brewTempC = clamp(Math.round(baseBrewTempC + (drink.tempDeltaC || 0) + off.brewTempC), 85, 97);
 
       const groupTempIdx = off.groupTempIdxOverride !== null ? clamp(off.groupTempIdxOverride, 0, 4) : baseGroupIdx;
       const groupTempF = MERAKI_GROUP_TEMPS_F[groupTempIdx];
@@ -1210,9 +1578,15 @@
       const steamLevel = off.steamLevelOverride !== null ? off.steamLevelOverride : baseSteamLevel;
       const milkTempF = drink.isMilk ? clamp(baseMilkTempF + off.milkTempFDelta, 120, 160) : 0;
 
+      const baseMidSec = drink.id === 'caffe_crema' ? 28 : (preInfusionOn ? 26 + Math.round(preInfusionTime * 0.4) : 27);
+      const targetTimeLow = Math.max(22, baseMidSec - 2);
+      const targetTimeHigh = targetTimeLow + 4;
+
       return {
         drink,
         milk,
+        targetTimeLow,
+        targetTimeHigh,
         grindDial,
         grindWeightG,
         brewWeightG,
@@ -1235,7 +1609,8 @@
     // =========================================================================
     function buildCalibrationPlan() {
       const syms = Array.from(state.selectedSymptoms);
-      if (syms.length === 0) return null;
+      const hasShotTime = state.activeTab === 'espresso' && Number.isFinite(state.actualShotSec) && state.actualShotSec > 0;
+      if (syms.length === 0 && !hasShotTime) return null;
 
       const steps = [];
       const delta = state.activeTab === 'drip'
@@ -1243,7 +1618,7 @@
         : { grindSteps: 0, brewTempC: 0, brewWeightDelta: 0, preInfusionTimeDelta: 0, dose: 0, forcePreInfOn: false };
 
       if (state.activeTab === 'drip') {
-        if (syms.includes('slow')) {
+        if (syms.includes('slow') && !hasShotTime) {
           delta.odeSteps += 2;
           steps.push({ priority: 1, action: 'Step Ode Gen 2 +2 clicks coarser', why: 'Opens the coffee bed to prevent basket backup and channeling.' });
         }
@@ -1274,7 +1649,23 @@
         }
       } else {
         // Strictly adjusts user's controllable Meraki Gen 2 settings
-        if (syms.includes('fast')) {
+        if (hasShotTime) {
+          const m = computeMerakiRecipe();
+          const mid = (m.targetTimeLow + m.targetTimeHigh) / 2;
+          const diff = state.actualShotSec - mid;
+          if (state.actualShotSec < m.targetTimeLow) {
+            const clicks = clamp(Math.round(Math.abs(diff) / 3), 1, 5);
+            delta.grindSteps -= clicks;
+            steps.push({ priority: 1, action: `Step Meraki Grind ${clicks} ${clicks === 1 ? 'click' : 'clicks'} finer (Dial ${clamp(m.grindDial - clicks, 1, 45)})`, why: `Shot finished in ${state.actualShotSec} s vs ${m.targetTimeLow}–${m.targetTimeHigh} s target (~3 s shift per dial step).` });
+          } else if (state.actualShotSec > m.targetTimeHigh) {
+            const clicks = clamp(Math.round(Math.abs(diff) / 3), 1, 5);
+            delta.grindSteps += clicks;
+            steps.push({ priority: 1, action: `Step Meraki Grind ${clicks} ${clicks === 1 ? 'click' : 'clicks'} coarser (Dial ${clamp(m.grindDial + clicks, 1, 45)})`, why: `Shot ran long at ${state.actualShotSec} s vs ${m.targetTimeLow}–${m.targetTimeHigh} s target (~3 s shift per dial step).` });
+          } else if (syms.length === 0) {
+            steps.push({ priority: 1, action: `Shot time (${state.actualShotSec} s) is right in the ${m.targetTimeLow}–${m.targetTimeHigh} s sweet spot`, why: 'Keep grind dial locked; tap a taste pill or ask Gemini if you want to refine sweetness or body.' });
+          }
+        }
+        if (syms.includes('fast') && !hasShotTime) {
           delta.grindSteps -= 2;
           steps.push({ priority: 1, action: 'Step Meraki Grind 2 clicks finer', why: 'Slows flow to restore proper puck resistance and crema.' });
         }
@@ -1335,6 +1726,8 @@
       else if (field === 'batchPause') off.batchPause = clamp(off.batchPause + dir * 2, -15, 20);
       else if (field === 'batchPulseTemp') {
         off.batchPulseTempDeltas[pulseIdx] = clamp((off.batchPulseTempDeltas[pulseIdx] || 0) + dir, -8, 8);
+      } else if (field === 'coldSteepMin') {
+        off.coldSteepMinDelta = clamp((off.coldSteepMinDelta || 0) + dir * 1, -10.5, 6);
       }
       off.count += 1;
       renderAll();
@@ -1345,7 +1738,11 @@
       const cur = computeMerakiRecipe();
       if (field === 'grind') off.grindSteps = clamp(off.grindSteps + val, -15, 15);
       else if (field === 'dose') off.dose = Number(clamp(off.dose + val * 0.2, -3.0, 3.0).toFixed(1));
-      else if (field === 'brewWeight') off.brewWeightDelta = clamp(off.brewWeightDelta + val, -18, 25);
+      else if (field === 'brewWeight') {
+        const step = cur.drink.id === 'caffe_crema' ? val * 3 : val;
+        const nextWeight = clamp(cur.brewWeightG + step, 10, 99);
+        off.brewWeightDelta += (nextWeight - cur.brewWeightG);
+      }
       else if (field === 'brewTempC') off.brewTempC = clamp(off.brewTempC + val, -6, 6);
       else if (field === 'groupTempIdx') off.groupTempIdxOverride = clamp(val, 0, 4);
       else if (field === 'preInfusionOn') off.preInfusionOnOverride = Boolean(val);
@@ -1476,8 +1873,16 @@ Analyze the provided coffee bean description and/or coffee bag image. Identify t
   "origin": "americas" | "africa" | "asia" | "italian",
   "freshness": "fresh" | "peak" | "bulk" | "frozen",
   "baristaNote": "1 concise sentence on flavor profile & dialing tip",
-  "merakiGrindOffset": integer (-3 to +3 fine-tune vs roast baseline),
-  "aidenTempOffsetC": integer (-3 to +3 fine-tune vs roast baseline)
+  "aidenOdeOffset": integer (-3 to +3 clicks on Fellow Ode Gen 2 vs baseline),
+  "aidenTempOffsetC": integer (-3 to +3 °C on Fellow Aiden vs baseline),
+  "aidenRatioOffset": number (-1.0 to +1.0 ratio adjustment vs baseline),
+  "coldBrewSteepHrs": number (1.5 to 18 — ideal Traditional Batch Cold Brew steep hours for this bean),
+  "merakiGrindOffset": integer (-3 to +3 steps on Meraki 1-45 dial vs baseline),
+  "merakiBrewTempOffsetC": integer (-3 to +3 °C on Meraki Brew PID vs baseline),
+  "merakiGroupTempIdx": integer (0=86F, 1=104F, 2=122F, 3=140F, 4=158F),
+  "merakiPreInfusionOn": boolean,
+  "merakiPreInfusionBar": 3 | 4,
+  "merakiPreInfusionTime": integer (5 to 15 seconds)
 }
 User text: ${text || '(analyze image)'}`;
 
@@ -1500,11 +1905,37 @@ User text: ${text || '(analyze image)'}`;
         freshness: validFresh.includes(json.freshness) ? json.freshness : 'peak'
       };
       resetAllOffsets();
+      if (Number.isFinite(Number(json.aidenOdeOffset))) {
+        state.offsets.drip.odeSteps = clamp(Math.round(Number(json.aidenOdeOffset)), -3, 3);
+      }
       if (Number.isFinite(Number(json.aidenTempOffsetC))) {
         state.offsets.drip.tempC = clamp(Math.round(Number(json.aidenTempOffsetC)), -3, 3);
       }
+      if (Number.isFinite(Number(json.aidenRatioOffset))) {
+        state.offsets.drip.ratio = Number(clamp(Number(json.aidenRatioOffset), -1.0, 1.0).toFixed(1));
+      }
+      if (Number.isFinite(Number(json.coldBrewSteepHrs))) {
+        state.offsets.drip.coldSteepHrsOverride = clamp(Number(Number(json.coldBrewSteepHrs).toFixed(1)), 1.5, 18);
+      }
       if (Number.isFinite(Number(json.merakiGrindOffset))) {
         state.offsets.espresso.grindSteps = clamp(Math.round(Number(json.merakiGrindOffset)), -3, 3);
+      }
+      if (Number.isFinite(Number(json.merakiBrewTempOffsetC))) {
+        state.offsets.espresso.brewTempC = clamp(Math.round(Number(json.merakiBrewTempOffsetC)), -3, 3);
+      }
+      if (Number.isFinite(Number(json.merakiGroupTempIdx))) {
+        state.offsets.espresso.groupTempIdxOverride = clamp(Math.round(Number(json.merakiGroupTempIdx)), 0, 4);
+      }
+      if (typeof json.merakiPreInfusionOn === 'boolean') {
+        state.offsets.espresso.preInfusionOnOverride = json.merakiPreInfusionOn;
+      }
+      if (json.merakiPreInfusionBar === 3 || json.merakiPreInfusionBar === 4) {
+        state.offsets.espresso.preInfusionBarOverride = json.merakiPreInfusionBar;
+      }
+      if (Number.isFinite(Number(json.merakiPreInfusionTime))) {
+        const curPre = computeMerakiRecipe().preInfusionTime;
+        const desiredPre = clamp(Math.round(Number(json.merakiPreInfusionTime)), 5, 15);
+        state.offsets.espresso.preInfusionTimeDelta = desiredPre - curPre;
       }
       state.ai.lastBeanNote = json.baristaNote || '';
       syncBeanInputs();
@@ -1520,15 +1951,18 @@ User text: ${text || '(analyze image)'}`;
 
       if (modeKey === 'drip') {
         const r = computeAidenRecipe();
-        currentContext = `Fellow Ode Gen 2: ${r.odeParts.fullLabel} | Fellow Aiden (${state.dripMode}): ${r.activeVol}mL water, ${r.doseG}g beans (1:${r.ratio}), Brew Temp ${r.brewTempC}C, Bloom ${r.bloomTime}s, Pulses: ${state.dripMode === 'single' ? r.single.pulses : r.batch.pulses}`;
+        currentContext = r.style === 'cold'
+          ? `Fellow Ode Gen 2: ${r.odeParts.fullLabel} | Fellow Aiden Traditional Cold Brew (${state.dripMode}): ${r.activeVol}mL water, ${r.doseG}g beans (1:${r.ratio}), Steep Time ${r.coldSteepHrs} hr`
+          : `Fellow Ode Gen 2: ${r.odeParts.fullLabel} | Fellow Aiden ${r.style === 'flash' ? 'Flash Cold Brew' : 'Hot Drip'} (${state.dripMode}): ${r.activeBrewWater}mL water${r.style === 'flash' ? ' + ' + r.activeIceG + 'g ice' : ''}, ${r.doseG}g beans (1:${r.ratio}), Brew Temp ${r.brewTempC}C, Bloom ${r.bloomTime}s, Pulses: ${state.dripMode === 'single' ? r.single.pulses : r.batch.pulses}`;
         schemaPrompt = `{
   "diagnosis": "1 short barista sentence explaining why it tasted this way",
   "steps": [{"action": "Short concrete change", "why": "Short reason"}],
-  "delta": { "odeSteps": int(-3..3), "tempC": int(-4..4), "ratio": number(-1.2..1.2), "bloomTime": int(-10..10), "singlePulses": int(-1..1), "batchPulses": int(-1..1) }
+  "delta": { "odeSteps": int(-3..3), "tempC": int(-4..4), "ratio": number(-1.2..1.2), "bloomTime": int(-10..10), "singlePulses": int(-1..1), "batchPulses": int(-1..1), "coldSteepHrsDelta": number(-4..4) }
 }`;
       } else {
         const m = computeMerakiRecipe();
-        currentContext = `Meraki Gen 2 (${m.drink.name}): Grind Dial ${m.grindDial}, Grind Weight ${m.grindWeightG}g, Brew Weight ${m.brewWeightG}g, Brew Temp ${m.brewTempC}C, Group Head ${m.groupTempF}F, Pre-Infusion ${m.preInfusionOn ? 'ON ' + m.preInfusionBar + 'bar ' + m.preInfusionTime + 's' : 'OFF'}${m.isMilk ? ', Milk: ' + m.milk.name + ' (' + m.steamLevel + ' steam, ' + m.milkTempF + 'F)' : ''}`;
+        const shotTimeNote = (Number.isFinite(state.actualShotSec) && state.actualShotSec > 0) ? `, Reported Actual Shot Time: ${state.actualShotSec} s (Target Window: ${m.targetTimeLow}–${m.targetTimeHigh} s, ~3 s per Meraki grind dial step)` : `, Target Shot Window: ${m.targetTimeLow}–${m.targetTimeHigh} s`;
+        currentContext = `Meraki Gen 2 (${m.drink.name}): Grind Dial ${m.grindDial}, Grind Weight ${m.grindWeightG}g, Brew Weight ${m.brewWeightG}g, Brew Temp ${m.brewTempC}C, Group Head ${m.groupTempF}F, Pre-Infusion ${m.preInfusionOn ? 'ON ' + m.preInfusionBar + 'bar ' + m.preInfusionTime + 's' : 'OFF'}${m.isMilk ? ', Milk: ' + m.milk.name + ' (' + m.steamLevel + ' steam, ' + m.milkTempF + 'F)' : ''}${shotTimeNote}`;
         schemaPrompt = `{
   "diagnosis": "1 short barista sentence explaining why it tasted this way",
   "steps": [{"action": "Short concrete change using ONLY Meraki's adjustable settings", "why": "Short reason"}],
@@ -1553,7 +1987,8 @@ ${schemaPrompt}`;
             ratio: clamp(Number(d.ratio) || 0, -1.5, 1.5),
             bloomTime: clamp(Math.round(Number(d.bloomTime) || 0), -10, 15),
             singlePulses: clamp(Math.round(Number(d.singlePulses) || 0), -1, 1),
-            batchPulses: clamp(Math.round(Number(d.batchPulses) || 0), -1, 1)
+            batchPulses: clamp(Math.round(Number(d.batchPulses) || 0), -1, 1),
+            coldSteepMinDelta: clamp(Number(d.coldSteepHrsDelta) || 0, -4, 4)
           }
         : {
             grindSteps: clamp(Math.round(Number(d.grindSteps) || 0), -4, 4),
@@ -1585,6 +2020,98 @@ ${schemaPrompt}`;
       if (/slow|chok|stall|back|overflow|over 3/.test(t)) state.selectedSymptoms.add('slow');
       if (/crema/.test(t) && state.activeTab === 'espresso') state.selectedSymptoms.add('thin_crema');
       if (/milk|latte|ice/.test(t) && state.activeTab === 'espresso') state.selectedSymptoms.add('lost_in_milk');
+    }
+
+    async function runGeminiCustomDrink(drinkIdea) {
+      const b = state.bean;
+      const prompt = `You are a world-class barista educator teaching via the Alpha Academy mastery philosophy (micro-mastery steps, each with a concrete action + a clear sensory/visual "check" to confirm mastery before moving on).
+Design a Meraki Gen 2 specialty drink recipe for: "${drinkIdea}"
+Current Bean: ${b.name} (${b.roast}, ${b.process}, ${b.origin})
+User's preferred milks: Kirkland 2% Ultra-Filtered (high protein, foams fast, <142F) or Homemade Almond Cow Cashew Milk (no stabilizers, Medium steam, <135F to prevent splitting).
+User's Meraki Ultimate Barista Kit: Dosing funnel, rotary WDT tool, gravity distributor, calibrated impact tamper, puck screen (0.5g headroom trim when active), espresso shot mirror, espresso shot cup, and 600 mL titanium milk pitcher. Weave these tools naturally into alphaSteps (including shot mirror visual checks, shot cup transfer for iced/syrup drinks, and 600 mL pitcher tilt/vortex technique for milk drinks).
+Return ONLY valid JSON:
+{
+  "name": "Clean Drink Name",
+  "style": "hot_milk" | "iced_milk" | "iced_espresso" | "hot_espresso",
+  "syrupName": "Flavoring/syrup ingredients (or empty string)",
+  "syrupAmt": "Exact amount e.g. 15 mL (1 tbsp)",
+  "dose": number (16.0 to 20.0),
+  "ratio": number (1.6 to 2.2),
+  "milkMl": integer (0 to 300),
+  "iceG": integer (0 to 200),
+  "recommendedMilk": "kirkland_2uf" | "almond_cow_cashew" | "whole_dairy" | "barista_oat",
+  "notes": "Short garnish / finish note",
+  "alphaSteps": [
+    {
+      "phase": "Short phase title (e.g., 1. Flavor Base, 2. Espresso Pull, 3. Milk Frothing, 4. Latte Art Pour)",
+      "instruction": "Precise barista instruction (mentioning milk choice, Meraki Medium/Strong steam, stretching vs vortex rolling, or pour height/tilt for latte art when milk is used)",
+      "check": "Concrete visual/sensory mastery checkpoint"
+    }
+  ]
+}`;
+      return await callGeminiJson([{ text: prompt }]);
+    }
+
+    function buildOfflineAlphaSteps(m) {
+      const steps = [];
+      if (m.drink.syrupName) {
+        steps.push({
+          phase: '1. Flavor Base',
+          instruction: `Measure ${m.drink.syrupAmt ? m.drink.syrupAmt + ' of ' : ''}${m.drink.syrupName} into the bottom of your pre-warmed ${m.drink.cupType === 'iced' ? 'glass' : 'cup'}.`,
+          check: 'Syrup coats the base evenly so hot espresso dissolves it on contact.'
+        });
+      }
+      steps.push({
+        phase: m.drink.syrupName ? '2. Puck Prep (Ultimate Kit)' : '1. Puck Prep (Ultimate Kit)',
+        instruction: `Attach dosing funnel, dose ${m.grindWeightG} g, spin rotary WDT 3–4 turns, level with gravity distributor, press 1 level click with calibrated impact tamper${state.usePuckScreen ? ', and place puck screen flat on top' : ''}.`,
+        check: 'Flat, level puck bed with zero edge gaps or loose grounds on basket rim.'
+      });
+      steps.push({
+        phase: m.drink.syrupName ? '3. Pull & Shot Mirror Check' : '2. Pull & Shot Mirror Check',
+        instruction: `Pull ${m.brewWeightG} g on Meraki Dial ${m.grindDial} at ${formatTempFromC(m.brewTempC)}${m.preInfusionOn ? ` (${m.preInfusionBar} bar, ${m.preInfusionTime}s PI)` : ''} into your ${m.drink.cupType === 'iced' ? 'espresso shot cup' : 'pre-warmed cup'} while watching the espresso shot mirror.`,
+        check: 'Centered single honey-like stream with golden tiger striping and zero spurting.'
+      });
+      if (m.isMilk) {
+        steps.push({
+          phase: '4. 600 mL Titanium Pitcher Frothing (' + m.milk.short + ')',
+          instruction: `Pour ${m.drink.milkMl} mL cold milk into your 600 mL titanium pitcher, set Meraki to ${m.steamLevel === 'strong' ? 'Strong' : 'Medium'} steam${m.drink.milkMl <= 120 ? ' (tilt pitcher slightly deeper for shallow fill)' : ''}, stretch 2–4 s until hand-warm, then roll a tight vortex to ${formatTempFromF(m.milkTempF)}.`,
+          check: 'Glossy wet-paint microfoam with zero large bubbles; tap & swirl pitcher.'
+        });
+        steps.push({
+          phase: '5. Latte Art Pour',
+          instruction: 'Tilt cup 45°, pour from 2 inches high in slow circles to sink milk under crema until 60% full, then drop spout right to the surface and push forward to draw a heart or rosetta, lifting high to cut through.',
+          check: 'Crisp white contrast centered inside a clean amber crema ring.'
+        });
+      } else if (m.drink.milkMl > 0 || m.drink.iceG > 0) {
+        steps.push({
+          phase: '3. Cold Assembly',
+          instruction: `Combine ${m.drink.iceG ? m.drink.iceG + ' g ice' : 'chilled glass'}${m.drink.milkMl ? ` with ${m.drink.milkMl} mL cold milk` : ''}, then pour espresso over the cold base to preserve volatile aromatics.`,
+          check: 'Instant chill with clean marbled layers and minimal melt dilution.'
+        });
+      }
+      return steps;
+    }
+
+    async function runGeminiAlphaAssembly() {
+      const m = computeMerakiRecipe();
+      const prompt = `You are a master barista using the Alpha Academy mastery teaching philosophy (3–4 short sequential micro-mastery stages, each with an exact instruction and a concrete visual/sensory "check").
+Teach how to assemble and finish this Meraki Gen 2 drink:
+Drink: ${m.drink.name} ${m.drink.syrupName ? '(Flavoring: ' + m.drink.syrupName + ' ' + (m.drink.syrupAmt || '') + ')' : ''}
+Bean: ${state.bean.name} (${state.bean.roast}, ${state.bean.process})
+Shot: ${m.grindWeightG}g → ${m.brewWeightG}g, Dial ${m.grindDial}, Brew ${formatTempFromC(m.brewTempC)}, Group ${formatTempFromF(m.groupTempF)}
+Barista Kit: Dosing funnel, rotary WDT, gravity distributor, calibrated impact tamper, puck screen (${state.usePuckScreen ? 'ON' : 'OFF'}), espresso shot mirror, espresso shot cup, and 600 mL titanium milk frothing pitcher. Reference these exact tools in the Alpha mastery checkpoints.
+${m.isMilk ? `Milk: ${m.milk.name} (${m.drink.milkMl} mL), Meraki Steam: ${m.steamLevel}, Target Temp: ${formatTempFromF(m.milkTempF)}. MUST include milk-specific frothing/vortex technique AND latte art pouring mechanics (cup tilt, pour height, spout drop, finish cut).` : `Non-steamed drink (Ice: ${m.drink.iceG || 0}g, Cold Milk: ${m.drink.milkMl || 0}mL, Water: ${m.drink.waterMl || 0}mL).`}
+Return ONLY valid JSON:
+{
+  "steps": [
+    { "phase": "1. Stage Name", "instruction": "Clear concise technique", "check": "Sensory/visual mastery check" }
+  ]
+}`;
+      const json = await callGeminiJson([{ text: prompt }]);
+      if (Array.isArray(json.steps) && json.steps.length > 0) {
+        state.ai.alphaGuides[m.drink.id] = json.steps;
+        renderEspressoPanel();
+      }
     }
 
     // =========================================================================
@@ -1620,6 +2147,9 @@ ${schemaPrompt}`;
       const container = document.getElementById('roast-selector');
       const current = ROAST_LEVELS.find(r => r.id === state.bean.roast) || ROAST_LEVELS[2];
       document.getElementById('roast-label-pill').textContent = current.label;
+      const procLabels = { washed: 'Washed', natural: 'Natural', honey: 'Honey', washed_natural: 'Washed + Nat', anaerobic: 'Anaerobic' };
+      const sumPill = document.getElementById('bean-summary-pill');
+      if (sumPill) sumPill.textContent = `${current.label} • ${procLabels[state.bean.process] || state.bean.process}`;
 
       container.innerHTML = ROAST_LEVELS.map(r => {
         const active = r.id === state.bean.roast;
@@ -1652,6 +2182,31 @@ ${schemaPrompt}`;
     function renderTasteCoach() {
       const modeKey = state.activeTab === 'espresso' ? 'espresso' : 'drip';
       const list = TASTE_SYMPTOMS[modeKey];
+
+      const shotRow = document.getElementById('meraki-shot-time-row');
+      if (modeKey === 'espresso') {
+        shotRow.classList.remove('hidden');
+        const m = computeMerakiRecipe();
+        document.getElementById('shot-target-hint').textContent = `Target: ${m.targetTimeLow}–${m.targetTimeHigh} s from pump start`;
+        const badge = document.getElementById('shot-time-status');
+        if (Number.isFinite(state.actualShotSec) && state.actualShotSec > 0) {
+          badge.classList.remove('hidden');
+          if (state.actualShotSec < m.targetTimeLow) {
+            badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900';
+            badge.textContent = `Fast (${state.actualShotSec - m.targetTimeLow}s)`;
+          } else if (state.actualShotSec > m.targetTimeHigh) {
+            badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-red-100 text-red-800';
+            badge.textContent = `Slow (+${state.actualShotSec - m.targetTimeHigh}s)`;
+          } else {
+            badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#167956]/15 text-[#167956]';
+            badge.textContent = 'On Target';
+          }
+        } else {
+          badge.classList.add('hidden');
+        }
+      } else {
+        shotRow.classList.add('hidden');
+      }
       const chipsEl = document.getElementById('taste-chips');
 
       chipsEl.innerHTML = list.map(s => {
@@ -1733,6 +2288,18 @@ ${schemaPrompt}`;
       const r = computeAidenRecipe();
       document.getElementById('drip-bean-heading').textContent = state.bean.name.trim() || 'Custom Coffee Bean';
 
+      const styleMap = [
+        { id: 'btn-style-hot', key: 'hot' },
+        { id: 'btn-style-flash', key: 'flash' },
+        { id: 'btn-style-cold', key: 'cold' }
+      ];
+      styleMap.forEach(s => {
+        const el = document.getElementById(s.id);
+        el.className = state.aidenStyle === s.key
+          ? 'py-1.5 px-2 rounded-full text-xs font-semibold transition text-center bg-[#141414] text-white shadow-xs'
+          : 'py-1.5 px-2 rounded-full text-xs font-semibold transition text-center text-[#6e6c67] hover:text-[#141414]';
+      });
+
       // Green & Blue Basket Cards
       document.getElementById('green-card-water').textContent = `${r.singleVol} mL`;
       document.getElementById('green-card-beans').textContent = `${r.singleDoseG} g beans`;
@@ -1792,15 +2359,45 @@ ${schemaPrompt}`;
       const textureZone = r.odeIdx <= 11 ? 'Medium-Fine' : (r.odeIdx <= 17 ? 'Medium' : (r.odeIdx <= 23 ? 'Medium-Coarse' : 'Coarse'));
       document.getElementById('ode-grind-note').textContent = `Set dial to ${r.odeParts.fullLabel} (${textureZone}) for ${r.activeVol.toLocaleString()} mL ${state.dripMode === 'single' ? 'Green single-serve' : 'Blue batch'} (${r.doseG} g beans).`;
 
-      // Core Aiden Grid
-      const coreCards = [
-        { field: 'tempC', label: 'Brew Temp', value: formatTempFromC(r.brewTempC), sub: state.dripMode === 'batch' ? 'Blue batch target' : 'Green single target', delta: r.offsets.tempC ? `${r.offsets.tempC > 0 ? '+' : ''}${r.offsets.tempC}°C` : '' },
-        { field: 'ratio', label: 'Coffee : Water', value: `1 : ${r.ratio}`, sub: `${r.doseG} g : ${r.activeVol} mL`, delta: r.offsets.ratio ? `${r.offsets.ratio > 0 ? '+' : ''}${r.offsets.ratio.toFixed(1)}` : '' },
-        { field: 'bloomRatio', label: 'Bloom Ratio', value: `1 : ${r.bloomRatio}`, sub: `${r.bloomWaterMl} mL bloom water`, delta: r.offsets.bloomRatio ? `${r.offsets.bloomRatio > 0 ? '+' : ''}${r.offsets.bloomRatio.toFixed(1)}` : '' },
-        { field: 'bloomTime', label: 'Bloom Time', value: `${r.bloomTime} s`, sub: 'CO₂ degas window', delta: r.offsets.bloomTime ? `${r.offsets.bloomTime > 0 ? '+' : ''}${r.offsets.bloomTime}s` : '' },
-        { field: 'bloomTempC', label: 'Bloom Temp', value: formatTempFromC(r.bloomTempC), sub: 'Initial wetting temp', delta: r.offsets.bloomTempC ? `${r.offsets.bloomTempC > 0 ? '+' : ''}${r.offsets.bloomTempC}°C` : '' },
-        { field: null, label: 'Beans / Water', value: `${r.doseG} g`, sub: `${r.activeVol.toLocaleString()} mL water`, delta: '' }
-      ];
+      const coldStrip = document.getElementById('aiden-cold-strip');
+      if (r.style === 'flash') {
+        coldStrip.classList.remove('hidden');
+        coldStrip.innerHTML = `
+          <span class="font-semibold text-[#141414]">Flash Brew Split:</span>
+          <div class="flex flex-wrap gap-1.5 font-mono-num text-[11px]">
+            <span class="px-2.5 py-0.5 rounded-full bg-white border border-[#d9d6ce] font-semibold text-[#141414]">${r.activeBrewWater} mL hot water</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#1e5ed6]/10 text-[#1e5ed6] font-semibold">+ ${r.activeIceG} g ice in carafe</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#141414] text-white font-semibold">= 1:${r.effectiveTotalRatio} final</span>
+          </div>
+        `;
+      } else if (r.style === 'cold') {
+        coldStrip.classList.remove('hidden');
+        coldStrip.innerHTML = `
+          <span class="font-semibold text-[#141414]">Aiden Cold Brew Mode:</span>
+          <span class="text-[11px] text-[#57534e]">Steeps for <strong class="font-mono-num text-[#141414]">${r.coldSteepHrs} hr</strong> (typical overnight 12–15 hr) — serve over ice or dilute to taste.</span>
+        `;
+      } else {
+        coldStrip.classList.add('hidden');
+        coldStrip.innerHTML = '';
+      }
+
+      const coreCards = r.style === 'cold'
+        ? [
+            { field: 'coldSteepMin', label: 'Cold Brew Time', value: `${r.coldSteepHrs} hr`, sub: r.offsets.coldSteepHrsOverride !== null ? 'Set by Gemini AI Barista' : 'Auto-tuned by bean density (1.5–18 hr)', delta: r.offsets.coldSteepMinDelta ? `${r.offsets.coldSteepMinDelta > 0 ? '+' : ''}${r.offsets.coldSteepMinDelta}h` : (r.offsets.coldSteepHrsOverride !== null ? 'AI' : '') },
+            { field: 'ratio', label: 'Concentrate Ratio', value: `1 : ${r.ratio}`, sub: `${r.doseG} g : ${r.activeVol} mL`, delta: r.offsets.ratio ? `${r.offsets.ratio > 0 ? '+' : ''}${r.offsets.ratio.toFixed(1)}` : '' },
+            { field: null, label: 'Water Temp', value: 'Cold / Amb', sub: 'Aiden Cold Brew cycle', delta: '' },
+            { field: null, label: 'Beans Needed', value: `${r.doseG} g`, sub: `Coarse grind (${r.odeParts.shortLabel})`, delta: '' },
+            { field: null, label: 'Brew Water', value: `${r.activeVol.toLocaleString()} mL`, sub: 'Room-temp filtered water', delta: '' },
+            { field: null, label: 'Fridge Shelf Life', value: '7–10 days', sub: 'Store in airtight glass jar', delta: '' }
+          ]
+        : [
+            { field: 'tempC', label: 'Brew Temp', value: formatTempFromC(r.brewTempC), sub: r.style === 'flash' ? 'Hot pour directly onto ice' : (state.dripMode === 'batch' ? 'Blue batch target' : 'Green single target'), delta: r.offsets.tempC ? `${r.offsets.tempC > 0 ? '+' : ''}${r.offsets.tempC}°C` : '' },
+            { field: 'ratio', label: r.style === 'flash' ? 'Aiden Program Ratio' : 'Coffee : Water', value: `1 : ${r.ratio}`, sub: r.style === 'flash' ? `${r.doseG}g : ${r.activeBrewWater}mL hot (+${r.activeIceG}g ice)` : `${r.doseG} g : ${r.activeVol} mL`, delta: r.offsets.ratio ? `${r.offsets.ratio > 0 ? '+' : ''}${r.offsets.ratio.toFixed(1)}` : '' },
+            { field: 'bloomRatio', label: 'Bloom Ratio', value: `1 : ${r.bloomRatio}`, sub: `${r.bloomWaterMl} mL bloom water`, delta: r.offsets.bloomRatio ? `${r.offsets.bloomRatio > 0 ? '+' : ''}${r.offsets.bloomRatio.toFixed(1)}` : '' },
+            { field: 'bloomTime', label: 'Bloom Time', value: `${r.bloomTime} s`, sub: 'CO₂ degas window', delta: r.offsets.bloomTime ? `${r.offsets.bloomTime > 0 ? '+' : ''}${r.offsets.bloomTime}s` : '' },
+            { field: 'bloomTempC', label: 'Bloom Temp', value: formatTempFromC(r.bloomTempC), sub: 'Initial wetting temp', delta: r.offsets.bloomTempC ? `${r.offsets.bloomTempC > 0 ? '+' : ''}${r.offsets.bloomTempC}°C` : '' },
+            { field: null, label: r.style === 'flash' ? 'Ice in Carafe' : 'Beans / Water', value: r.style === 'flash' ? `${r.activeIceG} g` : `${r.doseG} g`, sub: r.style === 'flash' ? `Brew ${r.activeBrewWater} mL hot over ice` : `${r.activeVol.toLocaleString()} mL water`, delta: '' }
+          ];
 
       const coreGrid = document.getElementById('aiden-core-grid');
       coreGrid.innerHTML = coreCards.map(c => `
@@ -1828,14 +2425,35 @@ ${schemaPrompt}`;
         btn.addEventListener('click', () => adjustDripField(btn.dataset.dripField, Number(btn.dataset.dir)));
       });
 
-      // Pour Timeline
+      const coldCard = document.getElementById('aiden-coldbrew-card');
+      const pulsesGrid = document.getElementById('aiden-pulses-grid');
+      if (r.style === 'cold') {
+        coldCard.classList.remove('hidden');
+        pulsesGrid.classList.add('hidden');
+        coldCard.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <span class="fellow-label">How to Run Traditional Cold Brew on Aiden</span>
+            <span class="font-mono-num text-[11px] font-semibold text-[#141414]">${r.coldSteepHrs} hr steep</span>
+          </div>
+          <ol class="space-y-1.5 text-xs text-[#57534e] list-decimal list-inside">
+            <li>On Aiden, go to <strong class="text-[#141414]">Edit Profiles → Create New</strong>, set Ratio to <strong class="font-mono-num text-[#141414]">1:${r.ratio}</strong>, check <strong class="text-[#141414]">Cold Brew</strong>, and set steep time to <strong class="font-mono-num text-[#141414]">${r.coldSteepHrs} hr</strong>.</li>
+            <li>Grind <strong class="font-mono-num text-[#141414]">${r.doseG} g</strong> coarse on Ode Gen 2 (<strong class="font-mono-num text-[#141414]">${r.odeParts.fullLabel}</strong>) and load into the <strong class="text-[#141414]">${state.dripMode === 'single' ? 'Green Single-Serve' : 'Blue Batch'}</strong> basket.</li>
+            <li>Select <strong class="font-mono-num text-[#141414]">${r.activeVol.toLocaleString()} mL</strong> in Guided Brew. Serve over fresh ice or dilute 1:1 with water or milk.</li>
+          </ol>
+        `;
+      } else {
+        coldCard.classList.add('hidden');
+        pulsesGrid.classList.remove('hidden');
+      }
+
       const activeCfg = state.dripMode === 'single' ? r.single : r.batch;
-      const remainingMl = Math.max(0, r.activeVol - r.bloomWaterMl);
+      const remainingMl = Math.max(0, r.activeBrewWater - r.bloomWaterMl);
       const perPulseMl = Math.round(remainingMl / activeCfg.pulses);
       const mins = Math.floor(r.estSeconds / 60);
       const secs = String(r.estSeconds % 60).padStart(2, '0');
-      document.getElementById('timeline-title').textContent = `Pour Sequence (${state.dripMode === 'single' ? 'Green Single' : 'Blue Batch'})`;
-      document.getElementById('timeline-total').textContent = `Est. ~${mins}:${secs}`;
+      const styleLabel = r.style === 'flash' ? 'Flash Iced' : (r.style === 'cold' ? 'Cold Brew Steep' : 'Hot Drip');
+      document.getElementById('timeline-title').textContent = `${styleLabel} (${state.dripMode === 'single' ? 'Green Single' : 'Blue Batch'})`;
+      document.getElementById('timeline-total').textContent = r.style === 'cold' ? `Total: ${r.coldSteepHrs} hr` : `Est. ~${mins}:${secs}`;
 
       const pulseColorA = state.dripMode === 'single' ? 'bg-[#167956] text-white' : 'bg-[#1e5ed6] text-white';
       const pulseColorB = state.dripMode === 'single' ? 'bg-[#1f966c] text-white' : 'bg-[#3b77e8] text-white';
@@ -1928,9 +2546,18 @@ ${schemaPrompt}`;
 
     function renderDrinkCupSvg(drink, yieldG) {
       const layers = [];
-      if (drink.id === 'iced_espresso') {
-        layers.push({ h: 36, fill: '#d6eaf8', label: 'Ice + Cold' });
-        layers.push({ h: 30, fill: '#2c1810', label: `Shot ${yieldG}g` });
+      if (drink.id === 'caffe_crema') {
+        layers.push({ h: 18, fill: '#c87d3b', label: 'Golden Crema' });
+        layers.push({ h: 72, fill: '#3d2215', label: `Caffè Crema ${yieldG}g` });
+      } else if (drink.customStyle === 'iced_milk') {
+        layers.push({ h: 20, fill: '#d6eaf8', label: `Ice ${drink.iceG}g` });
+        layers.push({ h: 34, fill: '#ece3d3', label: `Milk ${drink.milkMl}mL` });
+        layers.push({ h: 22, fill: '#2c1810', label: `Shot ${yieldG}g` });
+        if (drink.syrupName) layers.push({ h: 14, fill: '#c8a2c8', label: 'Syrup' });
+      } else if (drink.id === 'iced_espresso' || drink.customStyle === 'iced_espresso') {
+        layers.push({ h: 32, fill: '#d6eaf8', label: `Ice ${drink.iceG || 110}g` });
+        layers.push({ h: 28, fill: '#2c1810', label: `Shot ${yieldG}g` });
+        if (drink.syrupName) layers.push({ h: 14, fill: '#c8a2c8', label: 'Syrup' });
       } else if (drink.id === 'americano') {
         layers.push({ h: 12, fill: '#b36a35', label: 'Crema' });
         layers.push({ h: 24, fill: '#2c1810', label: `Shot ${yieldG}g` });
@@ -1940,10 +2567,12 @@ ${schemaPrompt}`;
         const milkH = drink.milkMl >= 180 ? 46 : (drink.milkMl >= 100 ? 36 : 26);
         layers.push({ h: foamH, fill: '#f7f3eb', label: `Foam ~${drink.foamMm}mm` });
         layers.push({ h: milkH, fill: '#ece3d3', label: `Milk ${drink.milkMl}mL` });
-        layers.push({ h: 24, fill: '#2c1810', label: `Shot ${yieldG}g` });
+        layers.push({ h: 22, fill: '#2c1810', label: `Shot ${yieldG}g` });
+        if (drink.syrupName) layers.push({ h: 14, fill: '#c8a2c8', label: 'Syrup' });
       } else {
         layers.push({ h: 14, fill: '#b36a35', label: 'Crema' });
-        layers.push({ h: 38, fill: '#2c1810', label: `Shot ${yieldG}g` });
+        layers.push({ h: 36, fill: '#2c1810', label: `Shot ${yieldG}g` });
+        if (drink.syrupName) layers.push({ h: 14, fill: '#c8a2c8', label: 'Syrup' });
       }
 
       const totalH = layers.reduce((s, l) => s + l.h, 0);
@@ -1977,26 +2606,42 @@ ${schemaPrompt}`;
       const m = computeMerakiRecipe();
       document.getElementById('espresso-bean-heading').textContent = state.bean.name.trim() || 'Custom Coffee Bean';
 
-      // Drink selector pills
+      // Drink selector pills (Built-in + User Custom Presets)
       const drinkEl = document.getElementById('drink-selector');
-      drinkEl.innerHTML = DRINK_TYPES.map(d => {
+      drinkEl.innerHTML = getAllDrinks().map(d => {
         const active = d.id === state.drinkType;
-        return `<button type="button" data-drink="${d.id}" class="text-left p-3 rounded-2xl border transition ${
-          active
-            ? 'bg-[#141414] text-white border-[#141414]'
-            : 'bg-[#faf9f7] text-[#141414] border-[#e6e4de] hover:border-[#141414]'
-        }">
-          <div class="text-xs font-semibold leading-tight">${d.name}</div>
-          <div class="text-[10px] ${active ? 'text-stone-300' : 'text-[#6e6c67]'} mt-0.5">${d.subtitle}</div>
-        </button>`;
+        return `<div class="relative group">
+          <button type="button" data-drink="${escapeHtml(d.id)}" class="w-full text-left px-3.5 py-3 rounded-2xl border transition-all ${
+            active
+              ? 'bg-[#141414] text-white border-[#141414] shadow-sm'
+              : 'bg-[#faf9f7] text-[#141414] border-[#e6e4de] hover:bg-white hover:border-[#b8b5ad]'
+          }">
+            <div class="text-xs font-semibold leading-tight pr-4 truncate">${escapeHtml(d.name)}</div>
+            <div class="text-[10px] ${active ? 'text-stone-300' : 'text-[#6e6c67]'} mt-0.5 truncate">${escapeHtml(d.subtitle)}</div>
+          </button>
+          ${d.isCustom ? `<button type="button" data-del-drink="${escapeHtml(d.id)}" title="Delete custom drink" class="absolute top-2 right-2 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold transition ${active ? 'text-stone-400 hover:text-white hover:bg-white/20' : 'text-[#9c9992] hover:text-red-600 hover:bg-red-50'}">×</button>` : ''}
+        </div>`;
       }).join('');
 
       drinkEl.querySelectorAll('button[data-drink]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.drinkType = btn.dataset.drink;
+          state.offsets.espresso.brewWeightDelta = 0;
           state.offsets.espresso.steamLevelOverride = null;
           state.offsets.espresso.milkTempFDelta = 0;
           renderAll();
+        });
+      });
+
+      drinkEl.querySelectorAll('button[data-del-drink]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const delId = btn.dataset.delDrink;
+          state.customDrinks = state.customDrinks.filter(x => x.id !== delId);
+          if (state.drinkType === delId) state.drinkType = 'double_espresso';
+          persistCustomDrinks();
+          renderAll();
+          showToast('Custom drink removed');
         });
       });
 
@@ -2014,6 +2659,19 @@ ${schemaPrompt}`;
         deltaEl.classList.add('hidden');
       }
       document.getElementById('meraki-grind-note').textContent = `Starting grind dial ${m.grindDial} for ${m.drink.name}. Step 1–2 clicks finer after week 2 in Airscape.`;
+
+      const puckBtn = document.getElementById('btn-toggle-puckscreen');
+      const puckDot = document.getElementById('puck-dot');
+      const puckLbl = document.getElementById('puck-label');
+      if (state.usePuckScreen) {
+        puckBtn.className = 'text-[11px] px-2.5 py-1 rounded-full border border-[#167956]/30 bg-[#167956]/10 text-[#167956] font-semibold transition flex items-center gap-1.5';
+        puckDot.className = 'w-2 h-2 rounded-full bg-[#167956]';
+        puckLbl.textContent = 'Puck Screen: ON (−0.5g headroom)';
+      } else {
+        puckBtn.className = 'text-[11px] px-2.5 py-1 rounded-full border border-[#e6e4de] bg-[#f2f0eb] text-[#6e6c67] font-semibold transition flex items-center gap-1.5';
+        puckDot.className = 'w-2 h-2 rounded-full bg-[#b8b5ad]';
+        puckLbl.textContent = 'Puck Screen: OFF';
+      }
 
       // Strictly Adjustable Core Settings: Grind Weight, Brew Weight, Brew Temp, Group Head Temp (5 exact values)
       const coreEl = document.getElementById('meraki-core-grid');
@@ -2047,7 +2705,7 @@ ${schemaPrompt}`;
               <button type="button" data-meraki-act="brewWeight" data-val="1" class="stepper-btn bg-white hover:bg-[#ebe9e3] border border-[#d9d6ce] text-[#141414]">+</button>
             </div>
           </div>
-          <p class="text-[11px] text-[#6e6c67] mt-1">Ratio 1 : ${m.effectiveRatio} • Auto-stop scale</p>
+          <p class="text-[11px] text-[#6e6c67] mt-1">Ratio 1 : ${m.effectiveRatio} • 10–99 g limit</p>
         </div>
 
         <!-- Brew Temperature -->
@@ -2196,9 +2854,14 @@ ${schemaPrompt}`;
       document.getElementById('drink-cup-svg').innerHTML = renderDrinkCupSvg(m.drink, m.brewWeightG);
 
       const specs = [];
+      if (m.drink.syrupName) {
+        specs.push(`<span class="px-2.5 py-1 rounded-full bg-[#141414] text-white font-medium">${escapeHtml(m.drink.syrupName)}${m.drink.syrupAmt ? ' (' + escapeHtml(m.drink.syrupAmt) + ')' : ''}</span>`);
+      }
       if (m.isMilk) {
         specs.push(`<span class="px-2.5 py-1 rounded-full bg-[#f2f0eb] text-[#141414] font-medium">${m.milk.short}: ${m.drink.milkMl} mL</span>`);
         specs.push(`<span class="px-2.5 py-1 rounded-full bg-[#f2f0eb] text-[#141414] font-medium">Steam: ${m.steamLevel === 'strong' ? 'Strong' : 'Medium'} • ${formatTempFromF(m.milkTempF)}</span>`);
+      } else if (m.drink.milkMl > 0) {
+        specs.push(`<span class="px-2.5 py-1 rounded-full bg-[#f2f0eb] text-[#141414] font-medium">Cold Milk: ${m.drink.milkMl} mL</span>`);
       }
       if (m.drink.waterMl > 0) {
         specs.push(`<span class="px-2.5 py-1 rounded-full bg-[#f2f0eb] text-[#141414] font-medium">${m.drink.iceG > 0 ? 'Cold Water' : 'Hot Water'}: ${m.drink.waterMl} mL</span>`);
@@ -2207,14 +2870,28 @@ ${schemaPrompt}`;
         specs.push(`<span class="px-2.5 py-1 rounded-full bg-[#f2f0eb] text-[#141414] font-medium">Ice: ${m.drink.iceG} g</span>`);
       }
       if (specs.length === 0) {
-        specs.push(`<span class="px-2.5 py-1 rounded-full bg-[#f2f0eb] text-[#141414] font-medium">Double Shot: ${m.brewWeightG} g</span>`);
+        const shotLbl = m.drink.id === 'caffe_crema' ? 'Long Pull (1:' + m.effectiveRatio + ')' : (m.drink.id === 'single_espresso' ? 'Single Shot' : 'Double Shot');
+        specs.push(`<span class="px-2.5 py-1 rounded-full bg-[#f2f0eb] text-[#141414] font-medium">${shotLbl}: ${m.brewWeightG} g</span>`);
       }
 
+      const alphaSteps = state.ai.alphaGuides[m.drink.id] || m.drink.alphaSteps || null;
       document.getElementById('drink-build-details').innerHTML = `
         <div class="flex flex-wrap gap-1.5 text-xs">${specs.join('')}</div>
-        <ol class="space-y-1.5 text-xs text-[#57534e] list-decimal list-inside pt-1">
-          ${m.drink.buildSteps.map(step => `<li class="leading-relaxed">${step}</li>`).join('')}
-        </ol>
+        ${alphaSteps ? `
+          <div class="space-y-2 pt-1.5">
+            ${alphaSteps.map(st => `
+              <div class="rounded-xl border border-[#e6e4de] bg-[#faf9f7] px-3 py-2 text-xs">
+                <div class="font-semibold text-[#141414]">${escapeHtml(st.phase || 'Step')}</div>
+                <p class="text-[#57534e] leading-snug mt-0.5">${escapeHtml(st.instruction || '')}</p>
+                ${st.check ? `<p class="text-[11px] font-medium text-[#167956] mt-1">✓ Mastery Check: ${escapeHtml(st.check)}</p>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        ` : `
+          <ol class="space-y-1.5 text-xs text-[#57534e] list-decimal list-inside pt-1">
+            ${m.drink.buildSteps.map(step => `<li class="leading-relaxed">${escapeHtml(step)}</li>`).join('')}
+          </ol>
+        `}
       `;
     }
 
@@ -2266,11 +2943,12 @@ ${schemaPrompt}`;
           state.activeTab = item.mode;
           if (item.mode === 'drip') {
             state.dripMode = item.dripMode;
+            state.aidenStyle = item.aidenStyle || 'hot';
             state.singleVol = item.singleVol || 300;
             state.batchVol = item.batchVol || 900;
             state.offsets.drip = { ...freshDripOffsets(), ...item.offsets };
           } else {
-            state.drinkType = item.drinkType || 'espresso';
+            state.drinkType = item.drinkType || 'double_espresso';
             state.milkType = item.milkType || 'kirkland_2uf';
             state.offsets.espresso = { ...freshEspressoOffsets(), ...item.offsets };
           }
@@ -2285,8 +2963,80 @@ ${schemaPrompt}`;
         btn.addEventListener('click', () => {
           state.savedRecipes = state.savedRecipes.filter(x => x.id !== btn.dataset.deleteId);
           persistSavedRecipes();
-          renderSavedView();
+          renderCareView();
+      renderSavedView();
           showToast('Recipe removed');
+        });
+      });
+    }
+
+    function renderCareView() {
+      const mKey = state.careMachine || 'meraki';
+      const data = MAINTENANCE_DATA[mKey] || MAINTENANCE_DATA.meraki;
+
+      [
+        { id: 'btn-care-meraki', key: 'meraki' },
+        { id: 'btn-care-aiden', key: 'aiden' },
+        { id: 'btn-care-ode', key: 'ode' }
+      ].forEach(b => {
+        const el = document.getElementById(b.id);
+        el.className = mKey === b.key
+          ? 'py-1.5 px-2 rounded-full text-xs font-semibold transition text-center bg-[#141414] text-white shadow-xs'
+          : 'py-1.5 px-2 rounded-full text-xs font-semibold transition text-center text-[#6e6c67] hover:text-[#141414]';
+      });
+
+      const renderGroup = (label, badgeText, items, isSustained) => `
+        <div class="fellow-card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="fellow-label">${label}</span>
+            <span class="text-[11px] font-medium text-[#6e6c67]">${badgeText}</span>
+          </div>
+          <div class="divide-y divide-[#e6e4de]">
+            ${items.map(it => {
+              const entry = state.careLog[it.id];
+              const checked = Boolean(entry && entry.done);
+              return `
+                <button type="button" data-care-id="${it.id}" class="w-full text-left py-3 first:pt-1 last:pb-1 flex items-start gap-3 group">
+                  <span class="mt-0.5 w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition ${
+                    checked ? 'bg-[#141414] border-[#141414] text-white' : 'bg-white border-[#c8c5bc] group-hover:border-[#141414]'
+                  }">
+                    ${checked ? '<span class="text-[11px] font-bold">✓</span>' : ''}
+                  </span>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                      <span class="text-xs sm:text-sm font-semibold transition ${checked ? 'line-through text-[#9c9992]' : 'text-[#141414]'}">${escapeHtml(it.title)}</span>
+                      <div class="flex items-center gap-1.5">
+                        ${it.cadence ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#f2f0eb] text-[#57534e]">${escapeHtml(it.cadence)}</span>` : ''}
+                        ${isSustained && entry && entry.date ? `<span class="text-[10px] font-mono-num text-[#167956]">Logged ${escapeHtml(entry.date)}</span>` : ''}
+                      </div>
+                    </div>
+                    <p class="text-xs text-[#6e6c67] mt-0.5 leading-snug">${escapeHtml(it.note)}</p>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      const container = document.getElementById('care-sections');
+      container.innerHTML = [
+        renderGroup('Before Each Use', data.name, data.before, false),
+        renderGroup('After Each Use', 'Daily routine', data.after, false),
+        renderGroup('After Sustained Use', 'Weekly • Monthly • Descale', data.sustained, true)
+      ].join('');
+
+      container.querySelectorAll('button[data-care-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.careId;
+          const prev = state.careLog[id];
+          const nextDone = !(prev && prev.done);
+          state.careLog[id] = {
+            done: nextDone,
+            date: nextDone ? new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : (prev ? prev.date : '')
+          };
+          persistCareLog();
+          renderCareView();
         });
       });
     }
@@ -2295,6 +3045,7 @@ ${schemaPrompt}`;
       const tabs = [
         { desk: 'nav-drip', mob: 'mob-nav-drip', key: 'drip' },
         { desk: 'nav-espresso', mob: 'mob-nav-espresso', key: 'espresso' },
+        { desk: 'nav-care', mob: 'mob-nav-care', key: 'care' },
         { desk: 'nav-saved', mob: 'mob-nav-saved', key: 'saved' }
       ];
       tabs.forEach(t => {
@@ -2302,17 +3053,20 @@ ${schemaPrompt}`;
         const mEl = document.getElementById(t.mob);
         const active = state.activeTab === t.key;
         dEl.className = active
-          ? 'px-4 py-1.5 text-xs font-semibold rounded-full transition-all flex items-center gap-1.5 bg-[#141414] text-white shadow-xs'
-          : 'px-4 py-1.5 text-xs font-semibold rounded-full transition-all flex items-center gap-1.5 text-[#6e6c67] hover:text-[#141414]';
+          ? 'px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all flex items-center gap-1.5 whitespace-nowrap bg-[#141414] text-white shadow-xs'
+          : 'px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all flex items-center gap-1.5 whitespace-nowrap text-[#6e6c67] hover:text-[#141414]';
         mEl.className = active
-          ? 'flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-semibold text-[#141414]'
-          : 'flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-medium text-[#8a8780]';
+          ? 'flex flex-col items-center justify-center py-1.5 rounded-full text-[10.5px] font-semibold transition-all bg-[#141414] text-white shadow-xs'
+          : 'flex flex-col items-center justify-center py-1.5 rounded-full text-[10.5px] font-medium transition-all text-[#6e6c67] hover:text-[#141414]';
       });
 
-      document.getElementById('workspace-view').classList.toggle('hidden', state.activeTab === 'saved');
+      document.getElementById('workspace-view').classList.toggle('hidden', state.activeTab === 'saved' || state.activeTab === 'care');
+      document.getElementById('care-view').classList.toggle('hidden', state.activeTab !== 'care');
       document.getElementById('saved-view').classList.toggle('hidden', state.activeTab !== 'saved');
       document.getElementById('panel-drip').classList.toggle('hidden', state.activeTab !== 'drip');
       document.getElementById('panel-espresso').classList.toggle('hidden', state.activeTab !== 'espresso');
+      document.getElementById('bottom-actions-drip').classList.toggle('hidden', state.activeTab !== 'drip');
+      document.getElementById('bottom-actions-espresso').classList.toggle('hidden', state.activeTab !== 'espresso');
       document.getElementById('btn-unit-toggle').textContent = `°${state.unit}`;
       const hasKey = Boolean((state.ai.apiKey || '').trim());
       document.getElementById('ai-status-dot').className = hasKey ? 'w-2 h-2 rounded-full bg-[#167956]' : 'w-2 h-2 rounded-full bg-[#b8b5ad]';
@@ -2418,10 +3172,24 @@ ${schemaPrompt}`;
     function bindEvents() {
       document.getElementById('nav-drip').addEventListener('click', () => switchTab('drip'));
       document.getElementById('nav-espresso').addEventListener('click', () => switchTab('espresso'));
+      document.getElementById('nav-care').addEventListener('click', () => switchTab('care'));
       document.getElementById('nav-saved').addEventListener('click', () => switchTab('saved'));
       document.getElementById('mob-nav-drip').addEventListener('click', () => switchTab('drip'));
       document.getElementById('mob-nav-espresso').addEventListener('click', () => switchTab('espresso'));
+      document.getElementById('mob-nav-care').addEventListener('click', () => switchTab('care'));
       document.getElementById('mob-nav-saved').addEventListener('click', () => switchTab('saved'));
+
+      // Care tab machine switcher & daily reset
+      document.getElementById('btn-care-meraki').addEventListener('click', () => { state.careMachine = 'meraki'; renderCareView(); });
+      document.getElementById('btn-care-aiden').addEventListener('click', () => { state.careMachine = 'aiden'; renderCareView(); });
+      document.getElementById('btn-care-ode').addEventListener('click', () => { state.careMachine = 'ode'; renderCareView(); });
+      document.getElementById('btn-reset-daily-care').addEventListener('click', () => {
+        const data = MAINTENANCE_DATA[state.careMachine] || MAINTENANCE_DATA.meraki;
+        [...data.before, ...data.after].forEach(it => { delete state.careLog[it.id]; });
+        persistCareLog();
+        renderCareView();
+        showToast('Daily checks reset');
+      });
       document.getElementById('btn-back-to-dial').addEventListener('click', () => switchTab('drip'));
 
       document.getElementById('btn-unit-toggle').addEventListener('click', () => {
@@ -2569,11 +3337,20 @@ ${schemaPrompt}`;
       });
 
       // Free-form Ask Barista handler
+      document.getElementById('input-actual-shot-sec').addEventListener('input', e => {
+        const val = parseInt(e.target.value, 10);
+        state.actualShotSec = Number.isFinite(val) && val > 0 ? val : null;
+        state.ai.customPlan = null;
+        renderTasteCoach();
+      });
+
       const runAskBarista = async () => {
         const input = document.getElementById('input-taste-freeform');
-        const txt = input.value.trim();
+        const rawTxt = input.value.trim();
+        const hasTime = state.activeTab === 'espresso' && Number.isFinite(state.actualShotSec) && state.actualShotSec > 0;
+        const txt = rawTxt || (hasTime ? `My Meraki shot took ${state.actualShotSec} seconds. Recommend adjustments to hit the ideal extraction time.` : '');
         if (!txt) {
-          showToast('Describe what you tasted first');
+          showToast('Enter shot time or describe taste first');
           return;
         }
         if ((state.ai.apiKey || '').trim()) {
@@ -2614,7 +3391,18 @@ ${schemaPrompt}`;
       document.getElementById('select-origin').addEventListener('change', e => { state.bean.origin = e.target.value; state.bean.presetId = null; renderAll(); });
       document.getElementById('select-freshness').addEventListener('change', e => { state.bean.freshness = e.target.value; state.bean.presetId = null; renderAll(); });
 
+      document.getElementById('btn-toggle-bean-details').addEventListener('click', () => {
+        const drawer = document.getElementById('bean-details-drawer');
+        const isHidden = drawer.classList.toggle('hidden');
+        const btn = document.getElementById('btn-toggle-bean-details');
+        btn.innerHTML = isHidden
+          ? '<span>Edit Details</span><i data-lucide="chevron-down" class="w-3 h-3"></i>'
+          : '<span>Hide Details</span><i data-lucide="chevron-up" class="w-3 h-3"></i>';
+        if (window.lucide) window.lucide.createIcons();
+      });
+
       document.getElementById('btn-clear-bean').addEventListener('click', () => {
+        document.getElementById('bean-details-drawer').classList.remove('hidden');
         state.bean = { presetId: null, name: '', roast: 'medium', process: 'washed', origin: 'americas', freshness: 'peak' };
         resetAllOffsets();
         syncBeanInputs();
@@ -2637,7 +3425,20 @@ ${schemaPrompt}`;
         showToast(`Added "${cleanName}" to Pantry`);
       });
 
-      // Drip controls
+      // Drip style & basket controls
+      const setAidenStyle = (st) => {
+        state.aidenStyle = st;
+        if (st === 'cold') {
+          state.dripMode = 'batch';
+          if (state.batchVol < 1000) state.batchVol = 1000;
+        }
+        state.offsets.drip = freshDripOffsets();
+        renderAll();
+      };
+      document.getElementById('btn-style-hot').addEventListener('click', () => setAidenStyle('hot'));
+      document.getElementById('btn-style-flash').addEventListener('click', () => setAidenStyle('flash'));
+      document.getElementById('btn-style-cold').addEventListener('click', () => setAidenStyle('cold'));
+
       document.getElementById('btn-aiden-single').addEventListener('click', () => { state.dripMode = 'single'; renderDripPanel(); if (window.lucide) window.lucide.createIcons(); });
       document.getElementById('btn-aiden-batch').addEventListener('click', () => { state.dripMode = 'batch'; renderDripPanel(); if (window.lucide) window.lucide.createIcons(); });
       document.getElementById('slider-aiden-vol').addEventListener('input', e => {
@@ -2651,6 +3452,11 @@ ${schemaPrompt}`;
       document.getElementById('btn-ode-coarser').addEventListener('click', () => adjustDripField('ode', 1));
       document.getElementById('btn-meraki-finer').addEventListener('click', () => adjustMerakiField('grind', -1));
       document.getElementById('btn-meraki-coarser').addEventListener('click', () => adjustMerakiField('grind', 1));
+      document.getElementById('btn-toggle-puckscreen').addEventListener('click', () => {
+        state.usePuckScreen = !state.usePuckScreen;
+        renderAll();
+        showToast(state.usePuckScreen ? 'Puck screen ON (−0.5g headroom)' : 'Puck screen OFF');
+      });
 
       // Taste calibration actions
       document.getElementById('btn-apply-adjustments').addEventListener('click', () => {
@@ -2667,6 +3473,7 @@ ${schemaPrompt}`;
           target.bloomTime = clamp(target.bloomTime + plan.delta.bloomTime, -20, 30);
           target.singlePulses = clamp(target.singlePulses + plan.delta.singlePulses, -2, 2);
           target.batchPulses = clamp(target.batchPulses + plan.delta.batchPulses, -1, 2);
+          if (plan.delta.coldSteepMinDelta) target.coldSteepMinDelta = clamp((target.coldSteepMinDelta || 0) + plan.delta.coldSteepMinDelta, -10.5, 6);
         } else {
           target.grindSteps = clamp(target.grindSteps + plan.delta.grindSteps, -15, 15);
           target.brewTempC = clamp(target.brewTempC + plan.delta.brewTempC, -6, 6);
@@ -2678,12 +3485,14 @@ ${schemaPrompt}`;
         target.count += 1;
         state.selectedSymptoms.clear();
         state.ai.customPlan = null;
+        state.actualShotSec = null;
+        document.getElementById('input-actual-shot-sec').value = '';
         document.getElementById('input-taste-freeform').value = '';
         renderAll();
         showToast(`Applied calibration #${target.count}`);
       });
 
-      document.getElementById('btn-clear-symptoms').addEventListener('click', () => { state.selectedSymptoms.clear(); state.ai.customPlan = null; document.getElementById('input-taste-freeform').value = ''; renderTasteCoach(); });
+      document.getElementById('btn-clear-symptoms').addEventListener('click', () => { state.selectedSymptoms.clear(); state.actualShotSec = null; state.ai.customPlan = null; document.getElementById('input-actual-shot-sec').value = ''; document.getElementById('input-taste-freeform').value = ''; renderTasteCoach(); });
       document.getElementById('btn-reset-calibration').addEventListener('click', () => {
         const key = state.activeTab === 'espresso' ? 'espresso' : 'drip';
         if (key === 'drip') state.offsets.drip = freshDripOffsets();
@@ -2697,15 +3506,23 @@ ${schemaPrompt}`;
       document.getElementById('btn-copy-drip').addEventListener('click', () => {
         const r = computeAidenRecipe();
         const name = state.bean.name.trim() || 'Custom Bean';
-        const txt = [
-          `${name} — Fellow Ode Gen 2 + Aiden (${state.dripMode === 'single' ? 'Green Single' : 'Blue Batch'})`,
-          `Ode Gen 2 Grind: ${r.odeParts.fullLabel}`,
-          `Green Single Serve: ${r.singleVol} mL water / ${r.singleDoseG} g beans`,
-          `Blue Batch Brew: ${r.batchVol} mL water / ${r.batchDoseG} g beans`,
-          `Ratio: 1:${r.ratio} | Bloom: 1:${r.bloomRatio} (${r.bloomWaterMl} mL) | ${r.bloomTime}s @ ${formatTempFromC(r.bloomTempC)}`,
-          `Green Single Pulses: ${r.single.pulses} | Wait: ${r.single.pause}s | Temps: ${r.single.tempsC.map(formatTempFromC).join(', ')}`,
-          `Blue Batch Pulses: ${r.batch.pulses} | Wait: ${r.batch.pause}s | Temps: ${r.batch.tempsC.map(formatTempFromC).join(', ')}`
-        ].join('\n');
+        const modeTag = r.style === 'flash' ? 'Flash Cold Brew' : (r.style === 'cold' ? 'Traditional Cold Brew' : 'Hot Drip');
+        const txt = r.style === 'cold'
+          ? [
+              `${name} — Fellow Aiden ${modeTag} (${state.dripMode === 'single' ? 'Green Single' : 'Blue Batch'})`,
+              `Ode Gen 2 Grind: ${r.odeParts.fullLabel}`,
+              `Water: ${r.activeVol} mL | Beans: ${r.doseG} g (1:${r.ratio}) | Steep Time: ${r.coldSteepHrs} hr`
+            ].join('\n')
+          : [
+              `${name} — Fellow Ode Gen 2 + Aiden ${modeTag} (${state.dripMode === 'single' ? 'Green Single' : 'Blue Batch'})`,
+              `Ode Gen 2 Grind: ${r.odeParts.fullLabel}`,
+              r.style === 'flash'
+                ? `Hot Water: ${r.activeBrewWater} mL + Ice in Carafe: ${r.activeIceG} g | Beans: ${r.doseG} g (Program 1:${r.ratio}, Final 1:${r.effectiveTotalRatio})`
+                : `Green Single: ${r.singleVol} mL / ${r.singleDoseG} g | Blue Batch: ${r.batchVol} mL / ${r.batchDoseG} g`,
+              `Bloom: 1:${r.bloomRatio} (${r.bloomWaterMl} mL) | ${r.bloomTime}s @ ${formatTempFromC(r.bloomTempC)}`,
+              `Green Pulses: ${r.single.pulses} | Wait: ${r.single.pause}s | Temps: ${r.single.tempsC.map(formatTempFromC).join(', ')}`,
+              `Blue Pulses: ${r.batch.pulses} | Wait: ${r.batch.pause}s | Temps: ${r.batch.tempsC.map(formatTempFromC).join(', ')}`
+            ].join('\n');
         copyTextToClipboard(txt);
       });
 
@@ -2719,10 +3536,207 @@ ${schemaPrompt}`;
           `Group Head Temp: ${formatTempFromF(m.groupTempF)}`,
           `Pre-Infusion: ${m.preInfusionOn ? `ON (${m.preInfusionBar} bar, ${m.preInfusionTime}s)` : 'OFF'}`
         ];
+        if (m.drink.syrupName) {
+          lines.push(`Flavoring / Syrup: ${m.drink.syrupName}${m.drink.syrupAmt ? ' (' + m.drink.syrupAmt + ')' : ''}`);
+        }
         if (m.isMilk) {
           lines.push(`Milk: ${m.milk.name} (${m.drink.milkMl} mL) | Steam: ${m.steamLevel === 'strong' ? 'Strong' : 'Medium'} | Temp: ${formatTempFromF(m.milkTempF)}`);
+        } else if (m.drink.milkMl > 0) {
+          lines.push(`Cold Milk: ${m.drink.milkMl} mL | Ice: ${m.drink.iceG || 0} g`);
         }
         copyTextToClipboard(lines.join('\n'));
+      });
+
+      // Custom Meraki Drink Preset Modal
+      const drinkModal = document.getElementById('custom-drink-modal');
+      const closeDrinkModal = () => drinkModal.classList.add('hidden');
+      const DRINK_TEMPLATES = {
+        lavender: { name: 'Lavender Honey Latte', style: 'hot_milk', syrup: 'Lavender syrup + local honey', amt: '15 mL + 5 mL', dose: 18.5, ratio: 1.9, milkMl: 200, iceG: 0, notes: 'Swirl espresso directly over lavender & honey before pouring steamed milk.' },
+        pumpkin: { name: 'Pumpkin Spice Latte', style: 'hot_milk', syrup: 'Pumpkin spice sauce', amt: '20 mL (1.5 tbsp)', dose: 18.5, ratio: 1.9, milkMl: 210, iceG: 0, notes: 'Dissolve pumpkin sauce into hot espresso first; dust microfoam with cinnamon.' },
+        brownsugar: { name: 'Iced Brown Sugar Espresso', style: 'iced_milk', syrup: 'Brown sugar cinnamon syrup', amt: '15 mL', dose: 18.5, ratio: 1.8, milkMl: 120, iceG: 120, notes: 'Shake hot espresso with brown sugar syrup and ice, then top with cold milk.' }
+      };
+
+      // Full-Tab Gemini AI Dial-In (Aiden + Ode 2 & Meraki Gen 2)
+      const triggerAiDialIn = async () => {
+        const beanDesc = `${state.bean.name || 'Custom Coffee Bean'} (${state.bean.roast}, ${state.bean.process}, ${state.bean.origin}, ${state.bean.freshness})`;
+        if (!(state.ai.apiKey || '').trim()) {
+          showToast('Add your Gemini key (top right) for live AI dial-in');
+          document.getElementById('btn-ai-settings').click();
+          return;
+        }
+        showToast('Gemini AI dialing in all parameters...');
+        try {
+          const res = await runGeminiBeanAnalysis({ text: beanDesc });
+          const statusEl = document.getElementById('bag-parser-status');
+          statusEl.classList.remove('hidden');
+          statusEl.textContent = `Gemini Dial-In: ${res.baristaNote || 'Updated grind, temp, and brew targets.'}`;
+          showToast('Gemini AI updated grind & brew temps');
+        } catch (err) {
+          showToast('Gemini request failed — check API key');
+        }
+      };
+      document.getElementById('btn-ai-dial-aiden').addEventListener('click', triggerAiDialIn);
+      document.getElementById('btn-ai-dial-meraki').addEventListener('click', triggerAiDialIn);
+
+      // Alpha Mastery & Latte Art Coach Button on Meraki Assembly Card
+      document.getElementById('btn-alpha-coach').addEventListener('click', async () => {
+        const m = computeMerakiRecipe();
+        if ((state.ai.apiKey || '').trim()) {
+          showToast('Generating Alpha Mastery & Latte Art steps...');
+          try {
+            await runGeminiAlphaAssembly();
+            showToast('Alpha Mastery guide ready');
+            return;
+          } catch (err) {
+            showToast('Gemini error — loaded built-in Alpha guide');
+          }
+        }
+        state.ai.alphaGuides[m.drink.id] = buildOfflineAlphaSteps(m);
+        renderEspressoPanel();
+        showToast('Alpha Mastery guide loaded');
+      });
+
+      document.getElementById('btn-open-custom-drink').addEventListener('click', () => {
+        state.ai.pendingCustomAlphaSteps = null;
+        document.getElementById('cd-ai-status').classList.add('hidden');
+        document.getElementById('cd-name').value = '';
+        document.getElementById('cd-style').value = 'hot_milk';
+        document.getElementById('cd-syrup').value = '';
+        document.getElementById('cd-syrup-amt').value = '';
+        document.getElementById('cd-dose').value = '18.5';
+        document.getElementById('cd-ratio').value = '1.9';
+        document.getElementById('cd-milk-ml').value = '200';
+        document.getElementById('cd-ice-g').value = '0';
+        document.getElementById('cd-notes').value = '';
+        drinkModal.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      });
+      document.getElementById('btn-close-drink-modal').addEventListener('click', closeDrinkModal);
+      document.getElementById('btn-cancel-drink-modal').addEventListener('click', closeDrinkModal);
+
+      drinkModal.querySelectorAll('button[data-drink-tpl]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tpl = DRINK_TEMPLATES[btn.dataset.drinkTpl];
+          if (!tpl) return;
+          document.getElementById('cd-name').value = tpl.name;
+          document.getElementById('cd-style').value = tpl.style;
+          document.getElementById('cd-syrup').value = tpl.syrup;
+          document.getElementById('cd-syrup-amt').value = tpl.amt;
+          document.getElementById('cd-dose').value = tpl.dose;
+          document.getElementById('cd-ratio').value = tpl.ratio;
+          document.getElementById('cd-milk-ml').value = tpl.milkMl;
+          document.getElementById('cd-ice-g').value = tpl.iceG;
+          document.getElementById('cd-notes').value = tpl.notes;
+        });
+      });
+
+      document.getElementById('cd-style').addEventListener('change', e => {
+        const st = e.target.value;
+        if (st === 'hot_milk') { document.getElementById('cd-milk-ml').value = 200; document.getElementById('cd-ice-g').value = 0; }
+        else if (st === 'iced_milk') { document.getElementById('cd-milk-ml').value = 150; document.getElementById('cd-ice-g').value = 120; }
+        else if (st === 'iced_espresso') { document.getElementById('cd-milk-ml').value = 0; document.getElementById('cd-ice-g').value = 110; }
+        else { document.getElementById('cd-milk-ml').value = 0; document.getElementById('cd-ice-g').value = 0; }
+      });
+
+      document.getElementById('btn-cd-gemini-fill').addEventListener('click', async () => {
+        const idea = document.getElementById('cd-name').value.trim();
+        const statusEl = document.getElementById('cd-ai-status');
+        if (!idea) {
+          showToast('Type a drink name or idea first');
+          document.getElementById('cd-name').focus();
+          return;
+        }
+        if (!(state.ai.apiKey || '').trim()) {
+          statusEl.classList.remove('hidden');
+          statusEl.textContent = 'Add your Gemini key (top right) for live AI drink creation, or pick a template above.';
+          showToast('Add Gemini API key first');
+          return;
+        }
+        statusEl.classList.remove('hidden');
+        statusEl.textContent = 'Gemini Pro designing recipe & Alpha Mastery steps...';
+        try {
+          const res = await runGeminiCustomDrink(idea);
+          if (res.name) document.getElementById('cd-name').value = res.name;
+          if (['hot_milk', 'iced_milk', 'iced_espresso', 'hot_espresso'].includes(res.style)) {
+            document.getElementById('cd-style').value = res.style;
+          }
+          document.getElementById('cd-syrup').value = res.syrupName || '';
+          document.getElementById('cd-syrup-amt').value = res.syrupAmt || '';
+          if (Number.isFinite(Number(res.dose))) document.getElementById('cd-dose').value = clamp(Number(res.dose), 8, 22);
+          if (Number.isFinite(Number(res.ratio))) document.getElementById('cd-ratio').value = clamp(Number(res.ratio), 1.4, 3.0);
+          if (Number.isFinite(Number(res.milkMl))) document.getElementById('cd-milk-ml').value = clamp(Math.round(Number(res.milkMl)), 0, 350);
+          if (Number.isFinite(Number(res.iceG))) document.getElementById('cd-ice-g').value = clamp(Math.round(Number(res.iceG)), 0, 250);
+          document.getElementById('cd-notes').value = res.notes || '';
+          if (res.recommendedMilk && MILK_TYPES.some(mt => mt.id === res.recommendedMilk)) {
+            state.milkType = res.recommendedMilk;
+          }
+          state.ai.pendingCustomAlphaSteps = Array.isArray(res.alphaSteps) && res.alphaSteps.length ? res.alphaSteps : null;
+          statusEl.textContent = 'Recipe & Alpha Mastery frothing/latte art steps ready — tap Add Drink Preset!';
+          showToast('Gemini filled custom drink');
+        } catch (err) {
+          statusEl.textContent = 'Gemini request failed — check your API key or edit fields manually.';
+          showToast('Gemini auto-fill failed');
+        }
+      });
+
+      document.getElementById('btn-save-custom-drink').addEventListener('click', () => {
+        const name = document.getElementById('cd-name').value.trim();
+        if (!name) {
+          showToast('Enter a drink name first');
+          document.getElementById('cd-name').focus();
+          return;
+        }
+        const style = document.getElementById('cd-style').value;
+        const syrupName = document.getElementById('cd-syrup').value.trim();
+        const syrupAmt = document.getElementById('cd-syrup-amt').value.trim();
+        const dose = clamp(Number(document.getElementById('cd-dose').value) || 18.5, 8, 22);
+        const ratio = clamp(Number(document.getElementById('cd-ratio').value) || 1.9, 1.4, 3.0);
+        const milkMl = clamp(Math.round(Number(document.getElementById('cd-milk-ml').value) || 0), 0, 350);
+        const iceG = clamp(Math.round(Number(document.getElementById('cd-ice-g').value) || 0), 0, 250);
+        const note = document.getElementById('cd-notes').value.trim();
+
+        const isHotMilk = style === 'hot_milk';
+        const isIced = style === 'iced_milk' || style === 'iced_espresso';
+        const steps = [];
+        if (syrupName) steps.push(`Add ${syrupAmt ? syrupAmt + ' of ' : ''}${syrupName} to the bottom of your ${isIced ? 'glass' : 'cup'}.`);
+        steps.push(`Pull ${dose} g espresso at 1:${ratio} (~${Math.round(dose * ratio)} g yield) directly ${syrupName ? 'onto the flavoring and swirl to dissolve' : 'into the vessel'}.`);
+        if (isHotMilk && milkMl > 0) steps.push(`Steam ${milkMl} mL milk using the Meraki Milk Steam settings above and pour smoothly.`);
+        else if (style === 'iced_milk') steps.push(`Add ${iceG || 120} g ice and top with ${milkMl || 150} mL cold milk.`);
+        else if (style === 'iced_espresso') steps.push(`Pour over ${iceG || 110} g ice and stir briefly to chill.`);
+        if (note) steps.push(note);
+
+        const newDrink = {
+          id: 'custom_drink_' + Date.now(),
+          name,
+          subtitle: syrupName ? syrupName.slice(0, 22) : (isIced ? 'Custom iced' : 'Custom preset'),
+          isCustom: true,
+          customStyle: style,
+          isMilk: isHotMilk && milkMl > 0,
+          overrideRatio: ratio,
+          ratioDelta: 0,
+          doseDefault: dose,
+          milkMl,
+          foamMm: isHotMilk ? 8 : 0,
+          waterMl: 0,
+          iceG,
+          milkTempF: isHotMilk ? 142 : 0,
+          steamLevel: isHotMilk ? 'medium' : 'medium',
+          syrupName,
+          syrupAmt,
+          cupType: isIced ? 'iced' : (isHotMilk ? 'tall' : 'demitasse'),
+          buildSteps: steps,
+          alphaSteps: state.ai.pendingCustomAlphaSteps || null
+        };
+
+        state.customDrinks.push(newDrink);
+        persistCustomDrinks();
+        state.drinkType = newDrink.id;
+        state.offsets.espresso.brewWeightDelta = 0;
+        state.offsets.espresso.steamLevelOverride = null;
+        state.offsets.espresso.milkTempFDelta = 0;
+        closeDrinkModal();
+        renderAll();
+        showToast(`Added "${name}" preset`);
       });
 
       // Save Modal
@@ -2747,6 +3761,7 @@ ${schemaPrompt}`;
           id: String(Date.now()),
           mode,
           dripMode: state.dripMode,
+          aidenStyle: state.aidenStyle,
           singleVol: state.singleVol,
           batchVol: state.batchVol,
           drinkType: state.drinkType,
@@ -2770,32 +3785,6 @@ ${schemaPrompt}`;
     syncBeanInputs();
     bindEvents();
     renderAll();
-       // Retrieve key from iPhone's local storage, or ask for it once
-    let apiKey = localStorage.getItem("gemini_api_key");
-    if (!apiKey) {
-      apiKey = prompt("Enter your Gemini API key:");
-      if (apiKey) localStorage.setItem("gemini_api_key", apiKey.trim());
-    }
-
-    // Call the Gemini API directly from the browser
-    async function askGemini(userPrompt) {
-      if (!apiKey) {
-        apiKey = prompt("Enter your Gemini API key:");
-        if (apiKey) localStorage.setItem("gemini_api_key", apiKey.trim());
-      }
-      const response = await fetch(
-        `https://googleapis.com{apiKey}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: userPrompt }] }]
-          })
-        }
-      );
-      const data = await response.json();
-      return data.candidates[0].content.parts[0].text;
-    }
   </script>
 </body>
 </html>
