@@ -396,9 +396,12 @@
       <div class="field">
         <label>Gemini Model</label>
         <select id="geminiModelSelect">
-          <option value="gemini-2.5-flash">gemini-2.5-flash (Fast & Recommended)</option>
-          <option value="gemini-2.5-pro">gemini-2.5-pro (Deep Reasoning)</option>
-          <option value="gemini-2.0-flash">gemini-2.0-flash (Fallback)</option>
+          <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended · Fast & Smart)</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Ultra-Fast · Low Cost)</option>
+          <option value="gemini-3.5-flash">gemini-3.5-flash (Balanced)</option>
+          <option value="gemini-4-neon">gemini-4-neon (Gemini 4 Fast)</option>
+          <option value="gemini-4-carbon">gemini-4-carbon (Gemini 4 Deep Reasoning)</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Legacy)</option>
         </select>
       </div>
       <div id="geminiTestStatus" style="font-size:12px;color:var(--muted);min-height:16px;"></div>
@@ -678,7 +681,7 @@
       careState: loadJSON("barista_care_v1", { checked: {}, dates: {} }),
       masteryChecked: loadJSON("barista_mastery_v1", {}),
       geminiKey: localStorage.getItem("barista_gemini_key_v1") || DEFAULT_GEMINI_API_KEY,
-      geminiModel: localStorage.getItem("barista_gemini_model_v1") || "gemini-2.5-flash",
+      geminiModel: (function(){ const m = localStorage.getItem("barista_gemini_model_v1"); if (!m || m === "gemini-2.5-flash" || m === "gemini-2.5-pro" || m === "gemini-2.0-flash") return "gemini-3.8-flash"; return m; })(),
       activeBeanId: "parisi-bolivian",
       beanDraft: { ...DEFAULT_PANTRY[0] },
       beanEditOpen: false,
@@ -1859,13 +1862,26 @@ Milk: ${r.drink.milkMl} mL ${r.milkProfile.name} (${r.drink.iced ? "Cold" : r.st
       throw new Error("Could not parse JSON from Gemini response");
     }
 
+    const GEMINI_FALLBACK_MODELS = [
+      "gemini-3.8-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-3.5-flash",
+      "gemini-4-neon",
+      "gemini-4-carbon",
+      "gemini-2.5-flash-lite"
+    ];
+
     async function callGeminiWithModel(modelName, parts, expectJson) {
-      const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent?key=" + encodeURIComponent(state.geminiKey);
+      const cleanKey = (state.geminiKey || "").trim();
+      const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent";
       const body = { contents: [{ parts }] };
       if (expectJson) body.generationConfig = { responseMimeType: "application/json" };
       const res = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": cleanKey
+        },
         body: JSON.stringify(body)
       });
       if (!res.ok) {
@@ -1880,7 +1896,6 @@ Milk: ${r.drink.milkMl} mL ${r.milkProfile.name} (${r.drink.iced ? "Cold" : r.st
       }
       const data = await res.json();
       const resParts = data.candidates?.[0]?.content?.parts || [];
-      // Gemini 2.5 models may include thinking parts (p.thought === true); take non-thought text parts
       const answerParts = resParts.filter(p => typeof p.text === "string" && !p.thought);
       const text = (answerParts.length ? answerParts : resParts)
         .map(p => p.text || "")
@@ -1890,16 +1905,46 @@ Milk: ${r.drink.milkMl} mL ${r.milkProfile.name} (${r.drink.iced ? "Cold" : r.st
       return expectJson ? extractJsonSafe(text) : text;
     }
 
+    async function discoverAvailableGeminiModel() {
+      const cleanKey = (state.geminiKey || "").trim();
+      if (!cleanKey) return null;
+      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
+        method: "GET",
+        headers: { "x-goog-api-key": cleanKey }
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      const models = (data.models || [])
+        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+        .map(m => String(m.name || "").replace(/^models\//, ""));
+      for (const p of GEMINI_FALLBACK_MODELS) {
+        if (models.includes(p)) return p;
+      }
+      return models.find(m => m.includes("flash") && !m.includes("tts") && !m.includes("image") && !m.includes("live")) || models[0] || null;
+    }
+
     async function callGemini(parts, expectJson = false) {
       if (!state.geminiKey) return null;
       try {
         return await callGeminiWithModel(state.geminiModel, parts, expectJson);
       } catch (err) {
-        // Auto-fallback to gemini-2.5-flash or gemini-2.0-flash if selected model returns 404/400/503
-        const fallbacks = ["gemini-2.5-flash", "gemini-2.0-flash"].filter(m => m !== state.geminiModel);
+        if (err && (err.status === 401 || err.status === 403)) throw err;
         if (err && (err.status === 404 || err.status === 503 || err.status === 400)) {
+          const fallbacks = GEMINI_FALLBACK_MODELS.filter(m => m !== state.geminiModel);
           for (const fb of fallbacks) {
-            try { return await callGeminiWithModel(fb, parts, expectJson); } catch {}
+            try {
+              const out = await callGeminiWithModel(fb, parts, expectJson);
+              state.geminiModel = fb;
+              localStorage.setItem("barista_gemini_model_v1", fb);
+              return out;
+            } catch {}
+          }
+          const discovered = await discoverAvailableGeminiModel();
+          if (discovered && discovered !== state.geminiModel) {
+            const out = await callGeminiWithModel(discovered, parts, expectJson);
+            state.geminiModel = discovered;
+            localStorage.setItem("barista_gemini_model_v1", discovered);
+            return out;
           }
         }
         throw err;
@@ -1913,12 +1958,16 @@ Milk: ${r.drink.milkMl} mL ${r.milkProfile.name} (${r.drink.iced ? "Cold" : r.st
       if (!key) { statusEl.style.color = "var(--red)"; statusEl.textContent = "Enter an API key first."; return; }
       state.geminiKey = key;
       state.geminiModel = model;
+      localStorage.setItem("barista_gemini_key_v1", key);
+      localStorage.setItem("barista_gemini_model_v1", model);
+      updateGeminiDot();
       statusEl.style.color = "var(--muted)";
       statusEl.textContent = "Testing connection to " + model + "...";
       try {
         const reply = await callGemini([{ text: "Reply with OK only." }], false);
+        document.getElementById("geminiModelSelect").value = state.geminiModel;
         statusEl.style.color = "var(--green)";
-        statusEl.textContent = "✓ Connected (" + model + "): " + reply.slice(0, 40);
+        statusEl.textContent = "✓ Connected (" + state.geminiModel + "): " + reply.slice(0, 40);
       } catch (err) {
         statusEl.style.color = "var(--red)";
         statusEl.textContent = "Failed: " + (err?.message || "Unknown error");
