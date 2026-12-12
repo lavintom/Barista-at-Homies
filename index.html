@@ -706,6 +706,7 @@
         drinkId: "double-espresso",
         grindOffset: 0,
         puckScreen: true,
+        doseOverride: null,
         brewWeightOverride: null,
         brewTempF: 200,
         groupTempF: 140,
@@ -771,6 +772,7 @@
       state.aiden.pulseSecOverride = null;
       state.meraki.aiOverride = null;
       state.meraki.grindOffset = 0;
+      state.meraki.doseOverride = null;
       state.meraki.brewWeightOverride = null;
       state.aiden.pendingAdjustment = null;
       state.meraki.pendingAdjustment = null;
@@ -999,10 +1001,15 @@
       if (drink.id === "caffe-crema") baseGrind += 5;
       if (b.freshness === "Bulk") baseGrind -= 1;
 
-      let dose = drink.baseDose;
+      const doseMin = drink.shot === "single" ? 7.0 : 13.0;
+      const doseMax = drink.shot === "single" ? 13.0 : 22.0;
+      let autoDose = drink.baseDose;
       if (state.meraki.puckScreen && drink.shot === "double") {
-        dose = +(dose - 0.5).toFixed(1);
+        autoDose = +(autoDose - 0.5).toFixed(1);
       }
+      let dose = state.meraki.doseOverride !== null
+        ? +clamp(Number(state.meraki.doseOverride), doseMin, doseMax).toFixed(1)
+        : autoDose;
 
       let targetRatio = drink.ratio || 2.0;
       if (isLight && drink.id !== "caffe-crema") targetRatio = 2.2;
@@ -1032,8 +1039,9 @@
       const actualRatio = (brewWeight / dose).toFixed(2);
       const milkProfile = MILK_PROFILES[state.meraki.milkType] || MILK_PROFILES["kirkland-2"];
 
+      const hasWeightOverrides = state.meraki.doseOverride !== null || state.meraki.brewWeightOverride !== null;
       return {
-        drink, grind, dose, brewWeight, actualRatio,
+        drink, grind, dose, doseMin, doseMax, brewWeight, actualRatio, hasWeightOverrides,
         brewTempF, brewTempC: fToC(brewTempF),
         groupTempF, preOn, preBar, preSec,
         milkProfile, steamLevel: state.meraki.steamLevel, steamTempF: state.meraki.steamTempF,
@@ -1352,24 +1360,44 @@
             <div class="metric">
               <div class="row-between">
                 <span class="k">Grind Weight (Dose)</span>
-                <button class="switch-btn ${state.meraki.puckScreen?"on":""}" title="Puck Screen" onclick="state.meraki.puckScreen=!state.meraki.puckScreen; renderMeraki();"></button>
+                <button class="switch-btn ${state.meraki.puckScreen?"on":""}" title="Puck Screen" onclick="toggleMerakiPuckScreen()"></button>
               </div>
-              <span class="v mono">${r.dose} g</span>
+              <span class="v mono">${r.dose.toFixed(1)} g</span>
               <span class="s">Puck Screen: <strong>${state.meraki.puckScreen ? "ON (−0.5 g)" : "OFF"}</strong></span>
             </div>
             <div class="metric">
-              <span class="k">Brew Weight (10–99 g)</span>
+              <div class="row-between">
+                <span class="k">Brew Weight (10–99 g)</span>
+                ${r.hasWeightOverrides ? `<button style="font-size:11px;font-weight:600;color:var(--muted);text-decoration:underline;" onclick="resetMerakiWeights()">Reset</button>` : ""}
+              </div>
               <span class="v mono">${r.brewWeight} g</span>
-              <span class="s">Ratio 1:${r.actualRatio} · Strict 10–99 g cap</span>
+              <span class="s">Ratio 1:${r.actualRatio} · 10–99 g limit</span>
             </div>
           </div>
 
-          <div>
-            <div class="row-between" style="font-size:12px;color:var(--muted);">
-              <span>Adjust Brew Weight (Meraki 10–99 g range)</span>
-              <strong class="mono" style="color:var(--ink);">${r.brewWeight} g</strong>
+          <div class="field-grid">
+            <div>
+              <div class="row-between" style="font-size:12px;color:var(--muted);margin-bottom:3px;">
+                <span>Grind Weight</span>
+                <div class="row" style="gap:4px;">
+                  <button class="btn btn-soft btn-sm mono" style="padding:2px 8px;" onclick="stepMerakiDose(-0.5)">−</button>
+                  <strong class="mono" style="color:var(--ink);min-width:44px;text-align:center;">${r.dose.toFixed(1)} g</strong>
+                  <button class="btn btn-soft btn-sm mono" style="padding:2px 8px;" onclick="stepMerakiDose(0.5)">+</button>
+                </div>
+              </div>
+              <input type="range" min="${r.doseMin}" max="${r.doseMax}" step="0.1" value="${r.dose}" oninput="state.meraki.doseOverride=+Number(this.value).toFixed(1); renderMeraki();" />
             </div>
-            <input type="range" min="10" max="99" step="1" value="${r.brewWeight}" oninput="state.meraki.brewWeightOverride=clamp(Number(this.value),10,99); renderMeraki();" />
+            <div>
+              <div class="row-between" style="font-size:12px;color:var(--muted);margin-bottom:3px;">
+                <span>Brew Weight</span>
+                <div class="row" style="gap:4px;">
+                  <button class="btn btn-soft btn-sm mono" style="padding:2px 8px;" onclick="stepMerakiBrewWeight(-1)">−</button>
+                  <strong class="mono" style="color:var(--ink);min-width:40px;text-align:center;">${r.brewWeight} g</strong>
+                  <button class="btn btn-soft btn-sm mono" style="padding:2px 8px;" onclick="stepMerakiBrewWeight(1)">+</button>
+                </div>
+              </div>
+              <input type="range" min="10" max="99" step="1" value="${r.brewWeight}" oninput="state.meraki.brewWeightOverride=clamp(Number(this.value),10,99); renderMeraki();" />
+            </div>
           </div>
 
           <div class="field-grid">
@@ -1634,7 +1662,37 @@
       state.meraki.drinkId = id;
       state.meraki.aiOverride = null;
       state.meraki.grindOffset = 0;
+      state.meraki.doseOverride = null;
       state.meraki.brewWeightOverride = null;
+      renderMeraki();
+    }
+
+    function stepMerakiDose(delta) {
+      const r = computeMerakiRecipe();
+      state.meraki.doseOverride = +clamp(r.dose + delta, r.doseMin, r.doseMax).toFixed(1);
+      renderMeraki();
+    }
+
+    function stepMerakiBrewWeight(delta) {
+      const r = computeMerakiRecipe();
+      state.meraki.brewWeightOverride = clamp(r.brewWeight + delta, 10, 99);
+      renderMeraki();
+    }
+
+    function toggleMerakiPuckScreen() {
+      const drink = getActiveDrink();
+      const turningOn = !state.meraki.puckScreen;
+      state.meraki.puckScreen = turningOn;
+      if (state.meraki.doseOverride !== null && drink.shot === "double") {
+        state.meraki.doseOverride = +clamp(state.meraki.doseOverride + (turningOn ? -0.5 : 0.5), 13.0, 22.0).toFixed(1);
+      }
+      renderMeraki();
+    }
+
+    function resetMerakiWeights() {
+      state.meraki.doseOverride = null;
+      state.meraki.brewWeightOverride = null;
+      showToast("Reset Grind & Brew Weights to auto");
       renderMeraki();
     }
 
@@ -2125,6 +2183,7 @@ Milk: ${r.drink.milkMl} mL ${r.milkProfile.name} (${r.drink.iced ? "Cold" : r.st
         renderAiden();
       } else {
         if (typeof ch.grindDelta === "number") state.meraki.grindOffset += Math.round(ch.grindDelta);
+        if (typeof ch.dose === "number") state.meraki.doseOverride = +clamp(Number(ch.dose), 7.0, 22.0).toFixed(1);
         if (typeof ch.brewWeight === "number") state.meraki.brewWeightOverride = clamp(Math.round(ch.brewWeight), 10, 99);
         if (typeof ch.brewTempF === "number") state.meraki.brewTempF = clamp(Math.round(ch.brewTempF), 185, 208);
         if (GROUP_TEMPS_F.includes(Number(ch.groupTempF))) state.meraki.groupTempF = Number(ch.groupTempF);
