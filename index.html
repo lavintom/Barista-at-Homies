@@ -356,7 +356,7 @@
     </section>
   </main>
 
-  <input id="bagScanInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleBagScan(event)" />
+  <input id="bagScanInput" type="file" accept="image/*" class="hidden" onchange="handleBagScan(event)" />
 
   <!-- Floating Frosted-Glass iOS Bottom Dock -->
   <nav class="dock">
@@ -466,6 +466,45 @@
         <textarea id="cdNotes" rows="2" placeholder="e.g., 15 g brown sugar syrup + cinnamon over 120 g ice"></textarea>
       </div>
       <button class="btn btn-dark btn-full" onclick="saveCustomDrink()">Add Drink to Meraki Grid</button>
+    </div>
+  </div>
+
+  <!-- Bean Scanner & AI Barista Consultation Modal -->
+  <div id="beanScannerModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeBeanScannerModal()">
+    <div class="modal stack">
+      <div class="row-between">
+        <strong style="font-size:17px;">Scan Bag &amp; Consult AI Barista</strong>
+        <button class="btn btn-soft btn-sm" onclick="closeBeanScannerModal()">Close</button>
+      </div>
+      <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.45;">
+        Snap a photo of the coffee bag, type a description of the beans, or combine both. Gemini will determine the roast, origin, process, and optimal starting settings for both <strong>Fellow Aiden</strong> and <strong>Meraki Gen 2</strong>.
+      </p>
+      <div class="stack" style="gap:8px;">
+        <div class="row-between">
+          <span class="step-label">Bag Photo (Optional)</span>
+          <div class="row">
+            <button class="btn btn-soft btn-sm" onclick="document.getElementById('bagScanInput').click()">Choose / Take Photo</button>
+            <button id="clearScanPhotoBtn" class="btn btn-light btn-sm hidden" onclick="clearScanPhoto()">Clear</button>
+          </div>
+        </div>
+        <div id="scanPhotoPreviewWrap" class="hidden" style="display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:8px;">
+          <img id="scanPhotoPreview" alt="Bag preview" style="width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--border);" />
+          <div style="font-size:12px;color:var(--muted);line-height:1.35;">
+            <strong id="scanPhotoName" style="color:var(--ink);display:block;">Photo attached</strong>
+            Ready for Gemini Vision analysis
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Manual Coffee Description (Optional)</label>
+        <textarea id="scanDescriptionInput" rows="3" placeholder="e.g., Counter Culture Hologram, medium-light blend, roasted 10 days ago, notes of milk chocolate and berry. Dial in for single-serve drip and double espresso."></textarea>
+      </div>
+      <div id="scanConsultStatus" style="font-size:12px;color:var(--muted);min-height:16px;"></div>
+      <div id="scanConsultResult" class="coach-box hidden stack" style="gap:8px;"></div>
+      <div class="row" style="justify-content:flex-end;flex-wrap:wrap;">
+        <button id="scanSavePantryBtn" class="btn btn-light hidden" onclick="saveConsultedBeanToPantry()">+ Save to Pantry</button>
+        <button id="scanConsultBtn" class="btn btn-dark" onclick="consultBeanScanner()">✨ Consult AI Barista</button>
+      </div>
     </div>
   </div>
 
@@ -2032,40 +2071,208 @@ Milk: ${r.drink.milkMl} mL ${r.milkProfile.name} (${r.drink.iced ? "Cold" : r.st
       }
     }
 
+    let pendingScanImage = null; // { b64, mimeType, name, dataUrl }
+
     function triggerBagScan() {
-      document.getElementById("bagScanInput").click();
+      document.getElementById("scanConsultStatus").textContent = "";
+      document.getElementById("scanConsultResult").classList.add("hidden");
+      document.getElementById("scanSavePantryBtn").classList.add("hidden");
+      document.getElementById("beanScannerModal").classList.remove("hidden");
+    }
+
+    function closeBeanScannerModal() {
+      document.getElementById("beanScannerModal").classList.add("hidden");
+    }
+
+    function clearScanPhoto() {
+      pendingScanImage = null;
+      document.getElementById("scanPhotoPreviewWrap").classList.add("hidden");
+      document.getElementById("clearScanPhotoBtn").classList.add("hidden");
+      document.getElementById("scanPhotoPreview").src = "";
     }
 
     async function handleBagScan(ev) {
       const file = ev.target.files?.[0];
       ev.target.value = "";
       if (!file) return;
-      if (!state.geminiKey) {
-        state.beanEditOpen = true;
-        renderAll();
-        return showToast("Add Gemini AI key for photo bag scanning, or type name & tap Detect");
-      }
-      showToast("Scanning coffee bag with Gemini Vision...");
       try {
-        const b64 = await new Promise((resolve, reject) => {
+        const dataUrl = await new Promise((resolve, reject) => {
           const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result).split(",")[1]);
+          reader.onload = () => resolve(String(reader.result));
           reader.onerror = reject;
           reader.readAsDataURL(file);
         });
-        const prompt = `Extract coffee bag details as JSON: {"name":"string","roast":"Light|Light-Med|Medium|Med-Dark|Dark","process":"Washed|Natural|Honey|Washed + Natural|Anaerobic","origin":"Americas|Africa|Asia-Pacific|Italian|Blend","freshness":"Peak|Rested|Bulk","notes":"short tasting notes"}`;
-        const parsed = await callGemini([
-          { text: prompt },
-          { inlineData: { mimeType: file.type || "image/jpeg", data: b64 } }
-        ], true);
-        if (parsed && parsed.name) {
-          state.beanDraft = { ...state.beanDraft, ...parsed, builtin: false };
-          state.beanEditOpen = true;
-          showToast("Scanned: " + parsed.name);
-          renderAll();
+        pendingScanImage = {
+          b64: dataUrl.split(",")[1],
+          mimeType: file.type || "image/jpeg",
+          name: file.name || "coffee-bag.jpg",
+          dataUrl
+        };
+        document.getElementById("scanPhotoPreview").src = dataUrl;
+        document.getElementById("scanPhotoName").textContent = pendingScanImage.name;
+        document.getElementById("scanPhotoPreviewWrap").classList.remove("hidden");
+        document.getElementById("clearScanPhotoBtn").classList.remove("hidden");
+      } catch {
+        showToast("Could not load photo");
+      }
+    }
+
+    function saveConsultedBeanToPantry() {
+      saveDraftToPantry();
+      closeBeanScannerModal();
+    }
+
+    async function consultBeanScanner() {
+      const desc = (document.getElementById("scanDescriptionInput").value || "").trim();
+      const statusEl = document.getElementById("scanConsultStatus");
+      const resultEl = document.getElementById("scanConsultResult");
+      const saveBtn = document.getElementById("scanSavePantryBtn");
+
+      if (!pendingScanImage && !desc) {
+        statusEl.style.color = "var(--red)";
+        statusEl.textContent = "Attach a bag photo or type a coffee description first.";
+        return;
+      }
+
+      if (!state.geminiKey) {
+        // Offline local inference from typed description
+        const lower = desc.toLowerCase();
+        const inferred = {
+          name: desc ? desc.split(/[,.\n]/)[0].trim().slice(0, 48) : "Scanned Coffee",
+          roast: lower.includes("dark") ? (lower.includes("med") ? "Med-Dark" : "Dark")
+            : (lower.includes("light") ? (lower.includes("med") ? "Light-Med" : "Light") : "Medium"),
+          process: lower.includes("anaerobic") ? "Anaerobic"
+            : (lower.includes("natural") ? "Natural"
+            : (lower.includes("honey") ? "Honey" : "Washed")),
+          origin: (lower.includes("ethiopia") || lower.includes("kenya") || lower.includes("rwanda")) ? "Africa"
+            : ((lower.includes("sumatra") || lower.includes("indonesia") || lower.includes("java")) ? "Asia-Pacific"
+            : (lower.includes("italian") || lower.includes("lavazza") || lower.includes("illy") ? "Italian" : "Americas")),
+          freshness: lower.includes("fresh") || lower.includes("days ago") || lower.includes("peak") ? "Peak"
+            : (lower.includes("costco") || lower.includes("bulk") ? "Bulk" : "Rested"),
+          notes: desc.slice(0, 90),
+          builtin: false
+        };
+        state.beanDraft = { ...state.beanDraft, ...inferred };
+        state.aiden.aiOverride = null;
+        state.meraki.aiOverride = null;
+        state.meraki.doseOverride = null;
+        state.meraki.brewWeightOverride = null;
+        applyBaristaMerakiPrefill(state.beanDraft);
+        renderAll();
+        statusEl.style.color = "var(--amber)";
+        statusEl.textContent = "Applied local barista profile (add a Gemini AI key for Vision + full AI recommendations).";
+        resultEl.innerHTML = `<div><strong>${esc(inferred.name)}</strong> · ${esc(inferred.roast)} · ${esc(inferred.process)} · ${esc(inferred.origin)}</div><div style="font-size:12px;color:var(--muted);">Updated both Fellow Aiden and Meraki Gen 2 starting settings.</div>`;
+        resultEl.classList.remove("hidden");
+        saveBtn.classList.remove("hidden");
+        return;
+      }
+
+      statusEl.style.color = "var(--muted)";
+      statusEl.textContent = "Consulting Gemini AI Barista for roast, origin & machine settings...";
+      resultEl.classList.add("hidden");
+      try {
+        const aidenCur = computeAidenRecipe();
+        const merakiCur = computeMerakiRecipe();
+        const prompt = `You are a world-class specialty coffee roaster and barista dialing in TWO machines:
+1) Fellow Aiden Precision Coffee Maker + Fellow Ode Gen 2 (odeIdx 0-30 where 0=1, 15=6, 30=11; current style=${aidenCur.style}, volume=${aidenCur.vol} mL).
+2) Meraki Gen 2 Espresso Machine (grind 1-45, strict brewWeight 10-99 g, brewTempF 185-208, groupTempF must be one of [86,104,122,140,158], preSec 5-15; current drink=${merakiCur.drink.name}, shot=${merakiCur.drink.shot}, puckScreen=${state.meraki.puckScreen}).
+
+Analyze the attached coffee bag photo (if provided) and/or this user description: "${desc || "See attached photo"}".
+Return JSON ONLY with this exact schema:
+{
+  "bean": {
+    "name": "Roaster + Coffee Name",
+    "roast": "Light|Light-Med|Medium|Med-Dark|Dark",
+    "process": "Washed|Natural|Honey|Washed + Natural|Anaerobic",
+    "origin": "Americas|Africa|Asia-Pacific|Italian|Blend",
+    "freshness": "Peak|Rested|Bulk|Aged",
+    "notes": "3-5 tasting notes"
+  },
+  "baristaSummary": "2 crisp sentences explaining roast/origin/density and why these starting settings fit both machines.",
+  "aiden": {
+    "odeIdx": 14,
+    "ratio": 16,
+    "tempC": 94,
+    "bloomTempF": 201,
+    "bloomSec": 35,
+    "bloomRatio": 2,
+    "pulses": 3,
+    "pulseSec": 23,
+    "steepHrs": 11
+  },
+  "meraki": {
+    "grind": 16,
+    "dose": 17.5,
+    "brewWeight": 36,
+    "brewTempF": 200,
+    "groupTempF": 140,
+    "preSec": 8
+  }
+}`;
+        const parts = [{ text: prompt }];
+        if (pendingScanImage) {
+          parts.push({ inlineData: { mimeType: pendingScanImage.mimeType, data: pendingScanImage.b64 } });
         }
+        const parsed = await callGemini(parts, true);
+        if (!parsed || !parsed.bean) throw new Error("Incomplete barista profile returned");
+
+        // 1. Update Bean Draft
+        state.beanDraft = { ...state.beanDraft, ...parsed.bean, builtin: false };
+        delete state.beanDraft.aidenOverride;
+
+        // 2. Apply Optimal Fellow Aiden Settings
+        if (parsed.aiden) {
+          state.aiden.aiOverride = parsed.aiden;
+          state.aiden.odeIdxOffset = 0;
+          state.aiden.brewTempFOverride = typeof parsed.aiden.tempC === "number" ? clamp(cToF(parsed.aiden.tempC), 185, 212) : null;
+          state.aiden.bloomTempFOverride = typeof parsed.aiden.bloomTempF === "number" ? clamp(Math.round(parsed.aiden.bloomTempF), 185, 212) : null;
+          state.aiden.bloomSecOverride = typeof parsed.aiden.bloomSec === "number" ? clamp(Math.round(parsed.aiden.bloomSec), 15, 60) : null;
+          state.aiden.bloomRatioOverride = [1, 2, 3].includes(Number(parsed.aiden.bloomRatio)) ? Number(parsed.aiden.bloomRatio) : null;
+          state.aiden.pulsesOverride = [1, 2, 3, 4].includes(Number(parsed.aiden.pulses)) ? Number(parsed.aiden.pulses) : null;
+          state.aiden.pulseSecOverride = typeof parsed.aiden.pulseSec === "number" ? clamp(Math.round(parsed.aiden.pulseSec), 15, 45) : null;
+        }
+
+        // 3. Apply Optimal Meraki Gen 2 Settings
+        applyBaristaMerakiPrefill(state.beanDraft);
+        if (parsed.meraki) {
+          state.meraki.aiOverride = parsed.meraki;
+          state.meraki.grindOffset = 0;
+          if (typeof parsed.meraki.dose === "number") {
+            state.meraki.doseOverride = +clamp(Number(parsed.meraki.dose), merakiCur.doseMin, merakiCur.doseMax).toFixed(1);
+          } else {
+            state.meraki.doseOverride = null;
+          }
+          if (typeof parsed.meraki.brewWeight === "number") {
+            state.meraki.brewWeightOverride = clamp(Math.round(parsed.meraki.brewWeight), 10, 99);
+          } else {
+            state.meraki.brewWeightOverride = null;
+          }
+          if (typeof parsed.meraki.brewTempF === "number") state.meraki.brewTempF = clamp(Math.round(parsed.meraki.brewTempF), 185, 208);
+          if (GROUP_TEMPS_F.includes(Number(parsed.meraki.groupTempF))) state.meraki.groupTempF = Number(parsed.meraki.groupTempF);
+          if (typeof parsed.meraki.preSec === "number") {
+            state.meraki.preInfusionOn = true;
+            state.meraki.preInfusionSec = clamp(Math.round(parsed.meraki.preSec), 5, 15);
+          }
+        }
+
+        renderAll();
+        const aNew = computeAidenRecipe();
+        const mNew = computeMerakiRecipe();
+        statusEl.style.color = "var(--green)";
+        statusEl.textContent = "✓ Applied optimal settings to both Fellow Aiden and Meraki Gen 2";
+        resultEl.innerHTML = `
+          <div><strong>${esc(state.beanDraft.name)}</strong> · ${esc(state.beanDraft.roast)} · ${esc(state.beanDraft.process)} · ${esc(state.beanDraft.origin)}</div>
+          ${parsed.baristaSummary ? `<div style="font-size:13px;color:var(--ink);">${esc(parsed.baristaSummary)}</div>` : ""}
+          <div style="font-size:12px;color:var(--muted);padding-top:6px;border-top:1px solid var(--border);">
+            <strong>Aiden:</strong> Ode ${esc(aNew.odePos.label)} · ${aNew.tempF}°F · Bloom ${aNew.bloomTempF}°F (${aNew.bloomSec} s) · ${aNew.pulses} pulses<br/>
+            <strong>Meraki:</strong> Grind ${mNew.grind}/45 · ${mNew.dose.toFixed(1)} g → ${mNew.brewWeight} g · ${mNew.brewTempF}°F PID · Group ${mNew.groupTempF}°F
+          </div>`;
+        resultEl.classList.remove("hidden");
+        saveBtn.classList.remove("hidden");
+        showToast("✨ Dialed in for Aiden & Meraki");
       } catch (err) {
-        showToast("Bag scan failed — check Gemini key");
+        statusEl.style.color = "var(--red)";
+        statusEl.textContent = "Gemini error: " + (err?.message || "Check API key & model");
       }
     }
 
