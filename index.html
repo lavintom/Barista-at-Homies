@@ -66,6 +66,7 @@
     }
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #d6d3cd; }
     .status-dot.on { background: #16a34a; }
+    .status-dot.capped { background: #d97706; }
 
     /* Container & Cards */
     .container { max-width: 580px; margin: 0 auto; padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 14px; }
@@ -383,32 +384,57 @@
   <div id="geminiModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeGeminiModal()">
     <div class="modal stack">
       <div class="row-between">
-        <strong style="font-size:17px;">Gemini AI Barista Settings</strong>
+        <strong style="font-size:17px;">Gemini AI Settings</strong>
         <button class="btn btn-soft btn-sm" onclick="closeGeminiModal()">Close</button>
       </div>
       <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.45;">
-        Add your personal Google AI Studio API key to enable Gemini Vision bag scanning, ✨ AI Dial-In, ✨ Custom Drink Auto-Fill, and live barista coaching. Your key stays strictly in this device's localStorage.
+        Enter Dial-In Studio's dedicated Google Cloud API key (stored strictly in this device's localStorage). Shares your project's monthly credit pool with Chef at Homies while keeping a separate client-side spend cap.
       </p>
       <div class="field">
-        <label>Google AI Studio API Key</label>
+        <label>Dedicated Gemini API Key</label>
         <input id="geminiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
       </div>
       <div class="field">
-        <label>Gemini Model</label>
+        <div class="row-between" style="margin-bottom:4px;">
+          <label style="margin:0;">Primary Model (Helium-First)</label>
+          <button class="btn btn-soft btn-sm" onclick="syncModelsFromKey()">Sync Models from Key</button>
+        </div>
         <select id="geminiModelSelect">
-          <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended · Fast & Smart)</option>
-          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Ultra-Fast · Low Cost)</option>
-          <option value="gemini-3.5-flash">gemini-3.5-flash (Balanced)</option>
-          <option value="gemini-4-neon">gemini-4-neon (Gemini 4 Fast)</option>
-          <option value="gemini-4-carbon">gemini-4-carbon (Gemini 4 Deep Reasoning)</option>
-          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Legacy)</option>
+          <option value="gemini-4-helium">gemini-4-helium (Default — Fast Everyday)</option>
+          <option value="gemini-helium">gemini-helium (Unnumbered Alias)</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Low-Cost Fallback)</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Ultra-Low-Cost)</option>
         </select>
       </div>
-      <div id="geminiTestStatus" style="font-size:12px;color:var(--muted);min-height:16px;"></div>
+      <div class="field">
+        <label>Custom Model ID Override (Optional)</label>
+        <input id="geminiCustomModelInput" type="text" placeholder="Leave blank to use dropdown above" autocomplete="off" />
+      </div>
+
+      <!-- Client-Side Monthly Spend Cap (Circuit Breaker) -->
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;" class="stack">
+        <div class="row-between">
+          <span class="step-label">Monthly Spend Cap (Circuit Breaker)</span>
+          <button class="btn btn-light btn-sm" onclick="resetMonthlyBudget()">Reset Month</button>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label>Hard Cap (USD / mo)</label>
+            <input id="geminiCapInput" type="number" min="0.10" max="10.00" step="0.25" value="2.25" />
+          </div>
+          <div class="metric" style="background:#fff;">
+            <span class="k">Est. Month Spend</span>
+            <span id="geminiSpendReadout" class="v mono">$0.0000</span>
+            <span id="geminiCallsReadout" class="s">0 calls</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="geminiTestStatus" style="font-size:12px;color:var(--muted);min-height:16px;line-height:1.4;"></div>
       <div class="row" style="justify-content:flex-end;flex-wrap:wrap;">
         <button class="btn btn-soft" onclick="testGeminiConnection()">Test Connection</button>
         <button class="btn btn-light" onclick="clearGeminiKey()">Clear</button>
-        <button class="btn btn-dark" onclick="saveGeminiSettings()">Save Key</button>
+        <button class="btn btn-dark" onclick="saveGeminiSettings()">Save Settings</button>
       </div>
     </div>
   </div>
@@ -720,7 +746,24 @@
       careState: loadJSON("barista_care_v1", { checked: {}, dates: {} }),
       masteryChecked: loadJSON("barista_mastery_v1", {}),
       geminiKey: localStorage.getItem("barista_gemini_key_v1") || DEFAULT_GEMINI_API_KEY,
-      geminiModel: (function(){ const m = localStorage.getItem("barista_gemini_model_v1"); if (!m || m === "gemini-2.5-flash" || m === "gemini-2.5-pro" || m === "gemini-2.0-flash") return "gemini-3.8-flash"; return m; })(),
+      geminiModel: (function(){
+        const m = localStorage.getItem("barista_gemini_model_v1");
+        const migrate = ["gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon", "gemini-3.8-flash", "gemini-3.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"];
+        if (!m || migrate.includes(m)) {
+          localStorage.setItem("barista_gemini_model_v1", "gemini-4-helium");
+          return "gemini-4-helium";
+        }
+        return m;
+      })(),
+      geminiCustomModel: (function(){
+        const cm = (localStorage.getItem("barista_gemini_custom_model_v1") || "").trim();
+        if (["gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon"].includes(cm)) {
+          localStorage.setItem("barista_gemini_custom_model_v1", "");
+          return "";
+        }
+        return cm;
+      })(),
+      lastUsedModel: "",
       activeBeanId: "parisi-bolivian",
       beanDraft: { ...DEFAULT_PANTRY[0] },
       beanEditOpen: false,
@@ -1915,24 +1958,147 @@ Milk: ${r.drink.milkMl} mL ${r.milkProfile.name} (${r.drink.iced ? "Cold" : r.st
       renderSaved();
     }
 
-    // --- GEMINI AI BARISTA ---
+    // --- GEMINI AI BARISTA (v22 Architecture: Helium-First + Spend Cap + Safari Resilience) ---
+    const GEMINI_ALLOWED_DROPDOWN = [
+      "gemini-4-helium",
+      "gemini-helium",
+      "gemini-2.5-flash",
+      "gemini-3.5-flash-lite"
+    ];
+    const GEMINI_FALLBACK_TAIL = [
+      "gemini-4-helium",
+      "gemini-helium",
+      "gemini-2.5-flash"
+    ];
+    const GEMINI_TIMEOUT_MS = 35000;
+    const DEFAULT_MONTHLY_CAP_USD = 2.25;
+    const BUDGET_STORAGE_KEY = "barista_gemini_budget_v1";
+
+    // Conservative per-1M-token USD pricing table
+    const MODEL_RATES_PER_1M = {
+      "gemini-4-helium": { input: 1.00, output: 6.00 },
+      "gemini-helium": { input: 1.00, output: 6.00 },
+      "gemini-2.5-flash": { input: 0.30, output: 2.50 },
+      "gemini-3.5-flash-lite": { input: 0.15, output: 0.60 }
+    };
+    const UNLISTED_MODEL_RATE = { input: 2.00, output: 12.00 };
+
+    function getCurrentYearMonth() {
+      const now = new Date();
+      return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    }
+
+    function loadBudgetState() {
+      const ym = getCurrentYearMonth();
+      const saved = loadJSON(BUDGET_STORAGE_KEY, null);
+      if (!saved || typeof saved !== "object") {
+        const fresh = { month: ym, spentUsd: 0, calls: 0, capUsd: DEFAULT_MONTHLY_CAP_USD };
+        localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(fresh));
+        return fresh;
+      }
+      const capUsd = (typeof saved.capUsd === "number" && saved.capUsd > 0) ? saved.capUsd : DEFAULT_MONTHLY_CAP_USD;
+      if (saved.month !== ym) {
+        // Auto-reset on the 1st of each new month
+        const reset = { month: ym, spentUsd: 0, calls: 0, capUsd };
+        localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(reset));
+        return reset;
+      }
+      return {
+        month: ym,
+        spentUsd: Number(saved.spentUsd) || 0,
+        calls: Number(saved.calls) || 0,
+        capUsd
+      };
+    }
+
+    function saveBudgetState(b) {
+      localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(b));
+      updateGeminiDot();
+      renderBudgetUI();
+    }
+
+    function checkBudgetCap() {
+      const b = loadBudgetState();
+      if (b.spentUsd >= b.capUsd) {
+        throw new Error(`Monthly spend cap reached ($${b.spentUsd.toFixed(4)} / $${b.capUsd.toFixed(2)} for ${b.month}). Raise cap or reset month in Gemini AI settings.`);
+      }
+      return b;
+    }
+
+    function recordGeminiUsage(modelName, usageMetadata) {
+      const b = loadBudgetState();
+      const rate = MODEL_RATES_PER_1M[modelName] || UNLISTED_MODEL_RATE;
+      const promptTokens = Number(usageMetadata?.promptTokenCount) || 0;
+      const candTokens = Number(usageMetadata?.candidatesTokenCount) || 0;
+      const thoughtTokens = Number(usageMetadata?.thoughtsTokenCount) || 0;
+      const costUsd = ((promptTokens / 1e6) * rate.input) + (((candTokens + thoughtTokens) / 1e6) * rate.output);
+      b.spentUsd = +(b.spentUsd + costUsd).toFixed(6);
+      b.calls += 1;
+      saveBudgetState(b);
+      return { costUsd, budget: b };
+    }
+
+    function renderBudgetUI() {
+      const b = loadBudgetState();
+      const spendEl = document.getElementById("geminiSpendReadout");
+      const callsEl = document.getElementById("geminiCallsReadout");
+      const capEl = document.getElementById("geminiCapInput");
+      if (spendEl) {
+        spendEl.textContent = "$" + b.spentUsd.toFixed(4);
+        spendEl.style.color = b.spentUsd >= b.capUsd ? "var(--amber)" : "var(--ink)";
+      }
+      if (callsEl) callsEl.textContent = `${b.calls} call${b.calls === 1 ? "" : "s"} (${b.month})`;
+      if (capEl && document.activeElement !== capEl) capEl.value = b.capUsd.toFixed(2);
+    }
+
+    function resetMonthlyBudget() {
+      const b = loadBudgetState();
+      b.spentUsd = 0;
+      b.calls = 0;
+      saveBudgetState(b);
+      showToast("Reset monthly spend counter (" + b.month + ")");
+    }
+
+    function getPrimaryModel() {
+      const custom = (state.geminiCustomModel || "").trim();
+      return custom || state.geminiModel || "gemini-4-helium";
+    }
+
     function openGeminiModal() {
       document.getElementById("geminiKeyInput").value = state.geminiKey;
-      document.getElementById("geminiModelSelect").value = state.geminiModel;
+      const sel = document.getElementById("geminiModelSelect");
+      if (Array.from(sel.options).some(o => o.value === state.geminiModel)) {
+        sel.value = state.geminiModel;
+      } else {
+        sel.value = "gemini-4-helium";
+      }
+      document.getElementById("geminiCustomModelInput").value = state.geminiCustomModel || "";
+      renderBudgetUI();
       document.getElementById("geminiModal").classList.remove("hidden");
     }
+
     function closeGeminiModal() {
       document.getElementById("geminiModal").classList.add("hidden");
     }
+
     function saveGeminiSettings() {
       state.geminiKey = document.getElementById("geminiKeyInput").value.trim();
-      state.geminiModel = document.getElementById("geminiModelSelect").value;
+      state.geminiModel = document.getElementById("geminiModelSelect").value || "gemini-4-helium";
+      state.geminiCustomModel = document.getElementById("geminiCustomModelInput").value.trim();
       localStorage.setItem("barista_gemini_key_v1", state.geminiKey);
       localStorage.setItem("barista_gemini_model_v1", state.geminiModel);
-      updateGeminiDot();
+      localStorage.setItem("barista_gemini_custom_model_v1", state.geminiCustomModel);
+
+      const capVal = parseFloat(document.getElementById("geminiCapInput").value);
+      const b = loadBudgetState();
+      if (!isNaN(capVal) && capVal > 0) {
+        b.capUsd = +clamp(capVal, 0.10, 10.00).toFixed(2);
+      }
+      saveBudgetState(b);
       closeGeminiModal();
-      showToast(state.geminiKey ? "Gemini AI key saved" : "Gemini AI key cleared");
+      showToast(state.geminiKey ? "Gemini AI settings saved" : "Gemini AI key cleared");
     }
+
     function clearGeminiKey() {
       document.getElementById("geminiKeyInput").value = "";
       state.geminiKey = "";
@@ -1940,15 +2106,20 @@ Milk: ${r.drink.milkMl} mL ${r.milkProfile.name} (${r.drink.iced ? "Cold" : r.st
       updateGeminiDot();
       showToast("Cleared Gemini key");
     }
+
     function updateGeminiDot() {
       const dot = document.getElementById("geminiStatusDot");
-      dot.classList.toggle("on", !!state.geminiKey);
+      if (!dot) return;
+      const hasKey = !!state.geminiKey;
+      const b = loadBudgetState();
+      const isCapped = hasKey && b.spentUsd >= b.capUsd;
+      dot.classList.toggle("on", hasKey && !isCapped);
+      dot.classList.toggle("capped", isCapped);
     }
 
     function extractJsonSafe(raw) {
       if (!raw) throw new Error("Empty Gemini response");
       let s = String(raw).trim();
-      // Strip markdown code fences if present
       s = s.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
       try { return JSON.parse(s); } catch {}
       const start = s.indexOf("{");
@@ -1959,38 +2130,21 @@ Milk: ${r.drink.milkMl} mL ${r.milkProfile.name} (${r.drink.iced ? "Cold" : r.st
       throw new Error("Could not parse JSON from Gemini response");
     }
 
-    const GEMINI_FALLBACK_MODELS = [
-      "gemini-3.8-flash",
-      "gemini-3.5-flash-lite",
-      "gemini-3.5-flash",
-      "gemini-4-neon",
-      "gemini-4-carbon",
-      "gemini-2.5-flash",
-      "gemini-2.5-flash-lite"
-    ];
-
-    const GEMINI_TIMEOUT_MS = 35000;
-
     function sleepMs(ms) {
       return new Promise(resolve => setTimeout(resolve, ms));
     }
 
-    function isAuthOrKeyError(err) {
-      if (!err) return false;
-      if (err.status === 401 || err.status === 403) return true;
-      const msg = String(err.message || "").toLowerCase();
-      if (err.status === 400 && (msg.includes("api key") || msg.includes("api_key") || msg.includes("permission") || msg.includes("billing"))) {
-        return true;
-      }
-      return false;
+    function isNonRetryableClientError(err) {
+      // Halt immediately on HTTP 400, 401, or 403 (invalid key, API restriction, referrer mismatch)
+      return !!(err && (err.status === 400 || err.status === 401 || err.status === 403));
     }
 
     function isTransientGeminiError(err) {
       if (!err) return false;
-      if ([429, 500, 502, 503, 504].includes(err.status)) return true;
+      if (err.status === 429 || (err.status >= 500 && err.status < 600)) return true;
       const msg = String(err.message || "").toLowerCase();
       if (err.name === "AbortError" || err.name === "TypeError") return true;
-      if (msg.includes("load failed") || msg.includes("failed to fetch") || msg.includes("network") || msg.includes("timeout") || msg.includes("aborted") || msg.includes("overloaded")) {
+      if (msg.includes("load failed") || msg.includes("failed to fetch") || msg.includes("network") || msg.includes("timeout") || msg.includes("aborted")) {
         return true;
       }
       return false;
@@ -2003,7 +2157,7 @@ Milk: ${r.drink.milkMl} mL ${r.milkProfile.name} (${r.drink.iced ? "Cold" : r.st
         timer = setTimeout(() => controller.abort(), timeoutMs);
       }
       try {
-        return await fetch(url, controller ? { ...options, signal: controller.signal } : options);
+        return await fetch(url, controller ? { ...options, cache: "no-store", signal: controller.signal } : { ...options, cache: "no-store" });
       } catch (err) {
         if (err && err.name === "AbortError") {
           const e = new Error("Request timed out after " + Math.round(timeoutMs / 1000) + "s");
@@ -2018,7 +2172,6 @@ Milk: ${r.drink.milkMl} mL ${r.milkProfile.name} (${r.drink.iced ? "Cold" : r.st
 
     async function callGeminiWithModel(modelName, parts, expectJson) {
       const cleanKey = (state.geminiKey || "").trim();
-      // Pass API key via ?key= query param to avoid custom-header CORS preflight drops in iOS Safari
       const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent?key=" + encodeURIComponent(cleanKey);
       const body = { contents: [{ parts }] };
       if (expectJson) body.generationConfig = { responseMimeType: "application/json" };
@@ -2045,94 +2198,117 @@ Milk: ${r.drink.milkMl} mL ${r.milkProfile.name} (${r.drink.iced ? "Cold" : r.st
         .join("\n")
         .trim();
       if (!text) throw new Error("No text returned by Gemini");
+      recordGeminiUsage(modelName, data.usageMetadata);
       return expectJson ? extractJsonSafe(text) : text;
-    }
-
-    async function discoverAvailableGeminiModel() {
-      const cleanKey = (state.geminiKey || "").trim();
-      if (!cleanKey) return null;
-      try {
-        const res = await fetchWithTimeout(
-          "https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(cleanKey),
-          { method: "GET" },
-          15000
-        );
-        if (!res.ok) return null;
-        const data = await res.json();
-        const models = (data.models || [])
-          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
-          .map(m => String(m.name || "").replace(/^models\//, ""));
-        for (const p of GEMINI_FALLBACK_MODELS) {
-          if (models.includes(p)) return p;
-        }
-        return models.find(m => m.includes("flash") && !m.includes("tts") && !m.includes("image") && !m.includes("live")) || models[0] || null;
-      } catch {
-        return null;
-      }
     }
 
     async function callGemini(parts, expectJson = false) {
       if (!state.geminiKey) return null;
-      const chain = [state.geminiModel, ...GEMINI_FALLBACK_MODELS.filter(m => m !== state.geminiModel)];
-      let lastErr = null;
+      // Circuit breaker: block before any outgoing request if monthly cap is reached
+      checkBudgetCap();
 
-      for (const modelName of chain) {
-        // Retry transient 429/5xx/Load failed up to 2 attempts with exponential backoff before failing over
-        for (let attempt = 0; attempt < 2; attempt++) {
+      const primaryModel = getPrimaryModel();
+      // Deduplicated Helium-first fallback chain: [primaryModel, 'gemini-4-helium', 'gemini-helium', 'gemini-2.5-flash']
+      const chain = [];
+      [primaryModel, ...GEMINI_FALLBACK_TAIL].forEach(m => {
+        if (m && !chain.includes(m)) chain.push(m);
+      });
+
+      let lastErr = null;
+      for (let i = 0; i < chain.length; i++) {
+        const modelName = chain[i];
+        const maxAttempts = i === 0 ? 2 : 1; // Retry primary up to 2 attempts with 1200ms * attempt backoff
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
           try {
             const out = await callGeminiWithModel(modelName, parts, expectJson);
-            if (modelName !== state.geminiModel) {
-              state.geminiModel = modelName;
-              localStorage.setItem("barista_gemini_model_v1", modelName);
+            state.lastUsedModel = modelName;
+            console.info("[Dial-In Studio] Gemini model used:", modelName);
+            if (modelName !== primaryModel) {
+              showToast("Used fallback model: " + modelName);
             }
             return out;
           } catch (err) {
             lastErr = err;
-            // Halt immediately on real auth/key errors (401, 403, invalid API key)
-            if (isAuthOrKeyError(err)) throw err;
-            // Retry once with exponential backoff on transient 429, 5xx, timeout, or Safari Load failed
-            if (isTransientGeminiError(err) && attempt === 0) {
-              await sleepMs(800 * Math.pow(2, attempt));
+            // Halt immediately without retrying or falling back on 400, 401, or 403
+            if (isNonRetryableClientError(err)) throw err;
+            // Retry primary model on transient 429, 5xx, AbortError, or Safari Load failed / Failed to fetch
+            if (isTransientGeminiError(err) && attempt < maxAttempts) {
+              await sleepMs(1200 * attempt);
               continue;
             }
-            // Otherwise advance immediately to the next fallback model (e.g. 404 or persistent 503/429/Load failed)
             break;
           }
         }
       }
 
-      // Final fallback: live-discover any generateContent model enabled for this exact key
-      const discovered = await discoverAvailableGeminiModel();
-      if (discovered && !chain.includes(discovered)) {
-        const out = await callGeminiWithModel(discovered, parts, expectJson);
-        state.geminiModel = discovered;
-        localStorage.setItem("barista_gemini_model_v1", discovered);
-        return out;
-      }
-
       throw lastErr || new Error("All Gemini models failed");
+    }
+
+    async function syncModelsFromKey() {
+      const key = document.getElementById("geminiKeyInput").value.trim();
+      const statusEl = document.getElementById("geminiTestStatus");
+      if (!key) {
+        statusEl.style.color = "var(--red)";
+        statusEl.textContent = "Enter an API key first to sync available models.";
+        return;
+      }
+      statusEl.style.color = "var(--muted)";
+      statusEl.textContent = "Syncing generateContent Gemini models from key...";
+      try {
+        const res = await fetchWithTimeout(
+          "https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(key),
+          { method: "GET" },
+          15000
+        );
+        if (!res.ok) {
+          let detail = "HTTP " + res.status;
+          try { const j = await res.json(); if (j?.error?.message) detail = res.status + ": " + j.error.message; } catch {}
+          throw new Error(detail);
+        }
+        const data = await res.json();
+        const models = (data.models || [])
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+          .map(m => String(m.name || "").replace(/^models\//, ""))
+          .filter(name => name.startsWith("gemini-") && !name.includes("tts") && !name.includes("image") && !name.includes("embedding"));
+
+        const preferred = ["gemini-4-helium", "gemini-helium", "gemini-2.5-flash", "gemini-3.5-flash-lite"];
+        const chosen = preferred.find(p => models.includes(p)) || models[0] || "gemini-4-helium";
+        const sel = document.getElementById("geminiModelSelect");
+        if (Array.from(sel.options).some(o => o.value === chosen)) {
+          sel.value = chosen;
+          document.getElementById("geminiCustomModelInput").value = "";
+        } else {
+          document.getElementById("geminiCustomModelInput").value = chosen;
+        }
+        statusEl.style.color = "var(--green)";
+        statusEl.textContent = `✓ Synced ${models.length} Gemini models · Selected: ${chosen}`;
+      } catch (err) {
+        statusEl.style.color = "var(--red)";
+        statusEl.textContent = "Sync failed: " + (err?.message || "Unknown error");
+      }
     }
 
     async function testGeminiConnection() {
       const key = document.getElementById("geminiKeyInput").value.trim();
-      const model = document.getElementById("geminiModelSelect").value;
+      const model = document.getElementById("geminiModelSelect").value || "gemini-4-helium";
+      const customModel = document.getElementById("geminiCustomModelInput").value.trim();
       const statusEl = document.getElementById("geminiTestStatus");
       if (!key) { statusEl.style.color = "var(--red)"; statusEl.textContent = "Enter an API key first."; return; }
       state.geminiKey = key;
       state.geminiModel = model;
+      state.geminiCustomModel = customModel;
       localStorage.setItem("barista_gemini_key_v1", key);
       localStorage.setItem("barista_gemini_model_v1", model);
+      localStorage.setItem("barista_gemini_custom_model_v1", customModel);
       updateGeminiDot();
+      const target = getPrimaryModel();
       statusEl.style.color = "var(--muted)";
-      statusEl.textContent = "Testing connection to " + model + "...";
+      statusEl.textContent = "Testing connection to " + target + "...";
       try {
         const reply = await callGemini([{ text: "Reply with OK only." }], false);
-        const sel = document.getElementById("geminiModelSelect");
-        if (Array.from(sel.options).some(o => o.value === state.geminiModel)) {
-          sel.value = state.geminiModel;
-        }
+        const used = state.lastUsedModel || target;
         statusEl.style.color = "var(--green)";
-        statusEl.textContent = "✓ Connected (" + state.geminiModel + "): " + reply.slice(0, 40);
+        statusEl.textContent = "✓ Connected (" + used + "): " + reply.slice(0, 40);
       } catch (err) {
         statusEl.style.color = "var(--red)";
         statusEl.textContent = "Failed: " + (err?.message || "Unknown error");
@@ -2568,6 +2744,9 @@ Return JSON ONLY with this exact schema:
         applyBaristaMerakiPrefill(visible[0]);
       }
       renderAll();
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
     })();
   </script>
 </body>
