@@ -1965,20 +1965,66 @@ Milk: ${r.drink.milkMl} mL ${r.milkProfile.name} (${r.drink.iced ? "Cold" : r.st
       "gemini-3.5-flash",
       "gemini-4-neon",
       "gemini-4-carbon",
+      "gemini-2.5-flash",
       "gemini-2.5-flash-lite"
     ];
 
+    const GEMINI_TIMEOUT_MS = 35000;
+
+    function sleepMs(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function isAuthOrKeyError(err) {
+      if (!err) return false;
+      if (err.status === 401 || err.status === 403) return true;
+      const msg = String(err.message || "").toLowerCase();
+      if (err.status === 400 && (msg.includes("api key") || msg.includes("api_key") || msg.includes("permission") || msg.includes("billing"))) {
+        return true;
+      }
+      return false;
+    }
+
+    function isTransientGeminiError(err) {
+      if (!err) return false;
+      if ([429, 500, 502, 503, 504].includes(err.status)) return true;
+      const msg = String(err.message || "").toLowerCase();
+      if (err.name === "AbortError" || err.name === "TypeError") return true;
+      if (msg.includes("load failed") || msg.includes("failed to fetch") || msg.includes("network") || msg.includes("timeout") || msg.includes("aborted") || msg.includes("overloaded")) {
+        return true;
+      }
+      return false;
+    }
+
+    async function fetchWithTimeout(url, options, timeoutMs = GEMINI_TIMEOUT_MS) {
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      let timer = null;
+      if (controller) {
+        timer = setTimeout(() => controller.abort(), timeoutMs);
+      }
+      try {
+        return await fetch(url, controller ? { ...options, signal: controller.signal } : options);
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          const e = new Error("Request timed out after " + Math.round(timeoutMs / 1000) + "s");
+          e.name = "AbortError";
+          throw e;
+        }
+        throw err;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
     async function callGeminiWithModel(modelName, parts, expectJson) {
       const cleanKey = (state.geminiKey || "").trim();
-      const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent";
+      // Pass API key via ?key= query param to avoid custom-header CORS preflight drops in iOS Safari
+      const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent?key=" + encodeURIComponent(cleanKey);
       const body = { contents: [{ parts }] };
       if (expectJson) body.generationConfig = { responseMimeType: "application/json" };
-      const res = await fetch(endpoint, {
+      const res = await fetchWithTimeout(endpoint, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": cleanKey
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body)
       });
       if (!res.ok) {
@@ -2005,47 +2051,66 @@ Milk: ${r.drink.milkMl} mL ${r.milkProfile.name} (${r.drink.iced ? "Cold" : r.st
     async function discoverAvailableGeminiModel() {
       const cleanKey = (state.geminiKey || "").trim();
       if (!cleanKey) return null;
-      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
-        method: "GET",
-        headers: { "x-goog-api-key": cleanKey }
-      });
-      if (!res.ok) return null;
-      const data = await res.json();
-      const models = (data.models || [])
-        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
-        .map(m => String(m.name || "").replace(/^models\//, ""));
-      for (const p of GEMINI_FALLBACK_MODELS) {
-        if (models.includes(p)) return p;
+      try {
+        const res = await fetchWithTimeout(
+          "https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(cleanKey),
+          { method: "GET" },
+          15000
+        );
+        if (!res.ok) return null;
+        const data = await res.json();
+        const models = (data.models || [])
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+          .map(m => String(m.name || "").replace(/^models\//, ""));
+        for (const p of GEMINI_FALLBACK_MODELS) {
+          if (models.includes(p)) return p;
+        }
+        return models.find(m => m.includes("flash") && !m.includes("tts") && !m.includes("image") && !m.includes("live")) || models[0] || null;
+      } catch {
+        return null;
       }
-      return models.find(m => m.includes("flash") && !m.includes("tts") && !m.includes("image") && !m.includes("live")) || models[0] || null;
     }
 
     async function callGemini(parts, expectJson = false) {
       if (!state.geminiKey) return null;
-      try {
-        return await callGeminiWithModel(state.geminiModel, parts, expectJson);
-      } catch (err) {
-        if (err && (err.status === 401 || err.status === 403)) throw err;
-        if (err && (err.status === 404 || err.status === 503 || err.status === 400)) {
-          const fallbacks = GEMINI_FALLBACK_MODELS.filter(m => m !== state.geminiModel);
-          for (const fb of fallbacks) {
-            try {
-              const out = await callGeminiWithModel(fb, parts, expectJson);
-              state.geminiModel = fb;
-              localStorage.setItem("barista_gemini_model_v1", fb);
-              return out;
-            } catch {}
-          }
-          const discovered = await discoverAvailableGeminiModel();
-          if (discovered && discovered !== state.geminiModel) {
-            const out = await callGeminiWithModel(discovered, parts, expectJson);
-            state.geminiModel = discovered;
-            localStorage.setItem("barista_gemini_model_v1", discovered);
+      const chain = [state.geminiModel, ...GEMINI_FALLBACK_MODELS.filter(m => m !== state.geminiModel)];
+      let lastErr = null;
+
+      for (const modelName of chain) {
+        // Retry transient 429/5xx/Load failed up to 2 attempts with exponential backoff before failing over
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const out = await callGeminiWithModel(modelName, parts, expectJson);
+            if (modelName !== state.geminiModel) {
+              state.geminiModel = modelName;
+              localStorage.setItem("barista_gemini_model_v1", modelName);
+            }
             return out;
+          } catch (err) {
+            lastErr = err;
+            // Halt immediately on real auth/key errors (401, 403, invalid API key)
+            if (isAuthOrKeyError(err)) throw err;
+            // Retry once with exponential backoff on transient 429, 5xx, timeout, or Safari Load failed
+            if (isTransientGeminiError(err) && attempt === 0) {
+              await sleepMs(800 * Math.pow(2, attempt));
+              continue;
+            }
+            // Otherwise advance immediately to the next fallback model (e.g. 404 or persistent 503/429/Load failed)
+            break;
           }
         }
-        throw err;
       }
+
+      // Final fallback: live-discover any generateContent model enabled for this exact key
+      const discovered = await discoverAvailableGeminiModel();
+      if (discovered && !chain.includes(discovered)) {
+        const out = await callGeminiWithModel(discovered, parts, expectJson);
+        state.geminiModel = discovered;
+        localStorage.setItem("barista_gemini_model_v1", discovered);
+        return out;
+      }
+
+      throw lastErr || new Error("All Gemini models failed");
     }
 
     async function testGeminiConnection() {
@@ -2062,7 +2127,10 @@ Milk: ${r.drink.milkMl} mL ${r.milkProfile.name} (${r.drink.iced ? "Cold" : r.st
       statusEl.textContent = "Testing connection to " + model + "...";
       try {
         const reply = await callGemini([{ text: "Reply with OK only." }], false);
-        document.getElementById("geminiModelSelect").value = state.geminiModel;
+        const sel = document.getElementById("geminiModelSelect");
+        if (Array.from(sel.options).some(o => o.value === state.geminiModel)) {
+          sel.value = state.geminiModel;
+        }
         statusEl.style.color = "var(--green)";
         statusEl.textContent = "✓ Connected (" + state.geminiModel + "): " + reply.slice(0, 40);
       } catch (err) {
